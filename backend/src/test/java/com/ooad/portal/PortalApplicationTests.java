@@ -14,18 +14,16 @@ import org.springframework.test.web.servlet.MockMvc;
 @AutoConfigureMockMvc
 class PortalApplicationTests {
 
-    @Autowired
-    private MockMvc mockMvc;
+	@Autowired
+	private MockMvc mockMvc;
 
-    @Test
-    void contextLoads() {
-    }
+	@Test
+	void contextLoads() {
+	}
 
-    @Test
-    void healthEndpointReturnsUp() throws Exception {
-        mockMvc.perform(get("/api/v1/health"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.status").value("UP"))
-                .andExpect(jsonPath("$.service").value("enterprise-student-portal-backend"));
-    }
+	@Test
+	void healthEndpointReturnsUp() throws Exception {
+		mockMvc.perform(get("/api/v1/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"))
+				.andExpect(jsonPath("$.service").value("enterprise-student-portal-backend"));
+	}
 }

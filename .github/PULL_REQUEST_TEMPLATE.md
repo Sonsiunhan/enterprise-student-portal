@@ -10,4 +10,4 @@
 - [ ] Commit viết bằng tiếng Anh phổ thông, đúng cấu trúc `[Name] type(scope): summary` kèm mục `Details:`
 - [ ] Đã chạy thử trên máy cá nhân và không phát sinh lỗi
 - [ ] Không đẩy nhầm file `.env`, mật khẩu hoặc thư mục build
-- [ ] Tất cả kiểm tra CI (`convention-check`, `frontend-ci`, `backend-ci`) đều báo xanh
+- [ ] Tất cả kiểm tra CI (`convention-check`, `frontend-ci`, `backend-ci`, `docker-ci`) đều báo xanh
