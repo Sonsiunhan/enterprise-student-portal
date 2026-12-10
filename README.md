@@ -9,8 +9,7 @@ Hệ thống quản lý yêu cầu giữa **Doanh nghiệp – Sinh viên** (Mon
 ├── .github/
 │   ├── workflows/ci.yml           # CI tự động (branch check, FE, BE, Docker)
 │   ├── CODEOWNERS                 # Quy định Lead duyệt trước khi merge vào main
-│   ├── PULL_REQUEST_TEMPLATE.md   # Mẫu mô tả Pull Request
-│   └── dependabot.yml             # Tự động quét lỗ hổng thư viện hằng tuần
+│   └── PULL_REQUEST_TEMPLATE.md   # Mẫu mô tả Pull Request
 ├── frontend/                      # Next.js + TypeScript + Tailwind CSS + Vitest + Prettier
 ├── backend/                       # Java 21 + Spring Boot (Maven + Spotless + JUnit)
 ├── docs/
