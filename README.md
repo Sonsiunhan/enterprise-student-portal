@@ -58,7 +58,7 @@ Repository này đã bật sẵn các luật bảo vệ tự động nhằm đ�
 
 1. **Cấm push trực tiếp vào `main`:** Mọi thay đổi bắt buộc phải đi qua **Pull Request (PR)**. Nếu bạn chạy `git push origin main`, GitHub sẽ tự động từ chối.
 2. **Cấm Force Push và cấm xóa nhánh `main`:** Các lệnh `git push --force` / `-f` lên `main` bị chặn hoàn toàn.
-3. **Bắt buộc CI xanh trước khi Merge:** Khi tạo PR, GitHub Actions tự động chạy 3 bộ kiểm tra `convention-check` (tên nhánh), `frontend-ci` (lint, typecheck, build) và `backend-ci` (compile, test, package). Nếu bất kỳ kiểm tra nào báo đỏ, nút Merge sẽ bị khóa.
+3. **Bắt buộc CI xanh trước khi Merge:** Khi tạo PR, GitHub Actions tự động chạy 4 bộ kiểm tra: `convention-check` (tên nhánh), `frontend-ci` (Prettier format, lint, typecheck, Vitest unit test, build), `backend-ci` (Spotless format, compile, JUnit test, package) và `docker-ci` (đóng gói Docker image cho FE & BE). Nếu bất kỳ kiểm tra nào báo đỏ, nút Merge sẽ bị khóa.
 4. **Bắt buộc có Lead duyệt (Code Owner Approval):** Mọi PR đều cần tối thiểu 1 duyệt từ `@Sonsiunhan`. Nếu bạn đẩy thêm commit mới sau khi đã được duyệt, trạng thái duyệt cũ sẽ tự động hủy và cần duyệt lại.
 5. **Chỉ dùng `Squash and merge` & tự xóa nhánh cũ:** Khi PR được gộp vào `main`, toàn bộ thay đổi sẽ gọn thành 1 commit sạch và nhánh phụ trên GitHub được xóa tự động.
 6. **Chống lộ thông tin nhạy cảm (Secret & Push Protection):** GitHub sẽ tự chặn lệnh `push` nếu phát hiện mật khẩu, token hoặc API key trong code. Tuyệt đối không commit file `.env`.
@@ -165,9 +165,18 @@ git checkout -b feat/auth/nam-login-ui
 ```
 
 ### Bước 3: Code, tự kiểm tra local và Commit
-Trước khi đẩy code lên GitHub, chạy thử kiểm tra ngay trên máy để tránh CI báo đỏ:
-* Frontend: `cd frontend && npm run lint && npm run typecheck && npm run build`
-* Backend: `cd backend && mvn -B verify`
+Trước khi đẩy code lên GitHub, tự format và chạy thử kiểm tra ngay trên máy để tránh CI báo đỏ:
+* Frontend:
+  ```bash
+  cd frontend
+  npm run format
+  npm run lint && npm run typecheck && npm run test && npm run build
+  ```
+* Backend:
+  ```bash
+  cd backend
+  mvn -B spotless:apply verify
+  ```
 
 Sau đó commit đúng cấu trúc 2 phần:
 ```bash
@@ -182,7 +191,7 @@ git push -u origin feat/auth/nam-login-ui
 ```
 1. Lên trang GitHub của repo, bấm **Compare & pull request**.
 2. Kiểm tra nhánh đích là `main`, điền ngắn gọn nội dung theo mẫu PR có sẵn rồi bấm **Create pull request**.
-3. Chờ 3 check **`convention-check`**, **`frontend-ci`** và **`backend-ci`** chạy xong.
+3. Chờ 4 check **`convention-check`**, **`frontend-ci`**, **`backend-ci`** và **`docker-ci`** chạy xong.
 
 ### Bước 5: Xử lý khi gặp sự cố trên PR
 * **Nếu CI báo đỏ:** Bấm vào chữ **Details** bên cạnh check bị đỏ để xem dòng lỗi → sửa code ngay trên nhánh hiện tại của bạn → commit mới và `git push` lại (PR sẽ tự động cập nhật và chạy lại CI, **không cần đóng PR tạo lại**).
