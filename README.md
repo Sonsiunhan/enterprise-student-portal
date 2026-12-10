@@ -13,6 +13,7 @@ Hệ thống quản lý yêu cầu giữa **Doanh nghiệp – Sinh viên** (Mon
 ├── frontend/                      # Next.js + TypeScript + Tailwind CSS + Vitest + Prettier
 ├── backend/                       # Java 21 + Spring Boot (Maven + Spotless + JUnit)
 ├── docs/
+│   ├── work-assignment/           # Bảng phân công 46 task & phụ thuộc cho 5 thành viên
 │   ├── git/                       # Sổ tay quy tắc & quy trình làm việc với Git/GitHub
 │   └── README.md                  # Chỉ mục tài liệu dự án
 ├── docker-compose.yml             # Hạ tầng local: PostgreSQL, MinIO, Apache Kafka
@@ -73,3 +74,16 @@ Toàn bộ hướng dẫn chi tiết đã được tách gọn trong thư mục 
 * **[Quy tắc đặt tên nhánh 3 cấp & Commit tiếng Anh (`Details:`)](./docs/git/naming-and-commits.md)**
 * **[Quy trình làm việc: task mới, task cũ, chờ code người khác, xử lý lỗi & Conflict](./docs/git/workflow.md)**
 * **[Khi nào giữ nhánh riêng vs mở PR & Hướng dẫn tạo Pull Request](./docs/git/pull-request-guide.md)**
+
+---
+
+## 4. Phân công công việc & Phụ thuộc Task
+
+Kế hoạch chia nhỏ **46 task code** (phủ đủ 19/19 Use Cases) và sơ đồ phụ thuộc chi tiết giữa các thành viên nằm tại **[`docs/work-assignment/`](./docs/work-assignment/README.md)**:
+
+* **[Tổng quan 4 đợt triển khai, Ma trận 19 Use Cases & Bảng phụ thuộc 46 Task](./docs/work-assignment/README.md)**
+* **[Son — Hạ tầng, Core Backend & Khung mẫu Frontend (`SON-01` → `SON-18`)](./docs/work-assignment/son.md)**
+* **[Hieu — Backend CRUD & Tra cứu nghiệp vụ (`HIEU-01` → `HIEU-07`)](./docs/work-assignment/hieu.md)**
+* **[Nam — Frontend Đăng nhập, Hồ sơ & Quản trị viên (`NAM-01` → `NAM-07`)](./docs/work-assignment/nam.md)**
+* **[Manh — Frontend Doanh nghiệp & Thảo luận (`MANH-01` → `MANH-07`)](./docs/work-assignment/manh.md)**
+* **[Tung — Frontend Giảng viên & Sinh viên (`TUNG-01` → `TUNG-07`)](./docs/work-assignment/tung.md)**
