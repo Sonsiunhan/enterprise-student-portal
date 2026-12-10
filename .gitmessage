@@ -1,0 +1,12 @@
+# [<Name>] <type>(<scope>): <short summary in plain English>
+#
+# Details:
+# - <describe what you changed>
+# - <describe another change if needed>
+#
+# Allowed <type>: feat, fix, refactor, style, docs, test, chore, ci, perf, hotfix
+# Rules:
+# 1. Write in plain, simple English (avoid academic or complex words).
+# 2. Keep line 1 under 72 characters, no trailing period.
+# 3. Leave ONE blank line between line 1 and "Details:".
+# 4. Never write vague commits like "update", "last update", "fix", or "done".
