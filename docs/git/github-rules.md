@@ -32,7 +32,7 @@ Mỗi khi mở hoặc cập nhật PR vào `main`, GitHub Actions (`.github/work
 | `backend-ci` | Thư mục `backend/` | Lỗi format (`Spotless`), lỗi biên dịch Java 21, lỗi `JUnit` / `SpringBootTest`, lỗi đóng gói `.jar` |
 | `docker-ci` | `frontend/Dockerfile` & `backend/Dockerfile` | Lỗi đóng gói Docker image triển khai lên server |
 
-## Quét lỗ hổng thư viện tự động (Dependabot)
+## Quét lỗ hổng thư viện tự động (Dependabot Security Updates)
 
-* File `.github/dependabot.yml` tự động kiểm tra lỗ hổng và cập nhật thư viện vào thứ Hai hằng tuần cho `npm`, `maven` và `github-actions`.
-* Thành viên không cần tự sửa các PR do `dependabot[bot]` mở — Lead sẽ xem xét và xử lý riêng.
+* Dự án chỉ bật **Dependabot alerts** và **Dependabot security updates** trong cài đặt bảo mật của GitHub (không bật nâng cấp phiên bản định kỳ để tránh làm rối danh sách Pull Request).
+* Bot chỉ tự động mở PR khi phát hiện **lỗ hổng bảo mật thực sự** trong thư viện; Lead sẽ xem xét và xử lý riêng các PR này.
