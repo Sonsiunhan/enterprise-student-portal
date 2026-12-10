@@ -14,6 +14,7 @@ Hệ thống quản lý yêu cầu giữa **Doanh nghiệp – Sinh viên** (Mon
 ├── backend/                       # Java 21 + Spring Boot (Maven + Spotless + JUnit)
 ├── docs/
 │   ├── work-assignment/           # Bảng phân công 46 task & phụ thuộc cho 5 thành viên
+│   ├── ui-ux/                     # Quy chuẩn UI/UX, Bảng màu 60-30-10 & Sitemap 4 vai trò
 │   ├── git/                       # Sổ tay quy tắc & quy trình làm việc với Git/GitHub
 │   └── README.md                  # Chỉ mục tài liệu dự án
 ├── docker-compose.yml             # Hạ tầng local: PostgreSQL, MinIO, Apache Kafka
@@ -87,3 +88,13 @@ Kế hoạch chia nhỏ **46 task code** (phủ đủ 19/19 Use Cases) và sơ �
 * **[Nam — Frontend Đăng nhập, Hồ sơ & Quản trị viên (`NAM-01` → `NAM-07`)](./docs/work-assignment/nam.md)**
 * **[Manh — Frontend Doanh nghiệp & Thảo luận (`MANH-01` → `MANH-07`)](./docs/work-assignment/manh.md)**
 * **[Tung — Frontend Giảng viên & Sinh viên (`TUNG-01` → `TUNG-07`)](./docs/work-assignment/tung.md)**
+
+---
+
+## 5. Quy chuẩn UI/UX & Trang mẫu trực quan
+
+Toàn bộ quy định giao diện (Light Mode 100%, Bảng màu `60–30–10`, Từ điển trạng thái Tiếng Việt, Sitemap 4 vai trò, phân loại Page vs Modal) nằm tại **[`docs/ui-ux/`](./docs/ui-ux/README.md)**:
+
+* **[Hệ thống Design Tokens `60–30–10`, Từ điển `StatusBadge` & 4 Trạng thái UX](./docs/ui-ux/README.md)**
+* **[Sơ đồ Menu 4 vai trò, Page vs Modal cho 19 Use Cases & Wireframe mẫu](./docs/ui-ux/sitemap-and-layouts.md)**
+* **Xem trang mẫu sống trên trình duyệt:** Chạy `cd frontend && npm run dev` và truy cập **`http://localhost:3000/ui-preview`**

@@ -1,26 +1,78 @@
 @import "tailwindcss";
 
+/* ==========================================================================
+   PHỐI MÀU 60 - 30 - 10: ICE BLUE · OCEAN · AQUA GREEN (#2FD3A0)
+   - 60% Main:   Ice Blue  (#E6F0FA nền chính · #FFFFFF mặt thẻ · #D2E3F3 viền băng)
+   - 30% Second: Ocean     (#134979 khối Ocean/menu active · #0E3558 chữ tiêu đề đậm)
+   - 10% Accent: Aqua Green (#2FD3A0 nút CTA nổi bật, thanh tiến độ, điểm nhấn)
+   ========================================================================== */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  /* 60% — Ice Blue Canvas & Surfaces */
+  --background: #e6f0fa;
+  --surface: #ffffff;
+  --surface-muted: #eff6fc;
+
+  /* 30% — Ocean Structure, Typography & Borders */
+  --ocean: #134979;
+  --ocean-dark: #0e3558;
+  --ocean-light: #1d5d96;
+  --ocean-soft: #dcebfb;
+  --foreground: #0e3558;
+  --muted: #527391;
+  --border: #cfe0f0;
+
+  /* 10% — Aqua Green Accent ("and now it pops.") */
+  --primary: #2fd3a0;
+  --primary-hover: #24bf8e;
+  --primary-foreground: #062b21;
+  --primary-soft: #dcfaf0;
+  --primary-soft-foreground: #0b5c43;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+
+  --color-ocean: var(--ocean);
+  --color-ocean-dark: var(--ocean-dark);
+  --color-ocean-light: var(--ocean-light);
+  --color-ocean-soft: var(--ocean-soft);
+
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-soft-foreground: var(--primary-soft-foreground);
+
+  --font-sans: var(--font-plus-jakarta);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
-  background: var(--background);
+  background:
+    radial-gradient(
+      1100px 420px at 85% -10%,
+      rgba(47, 211, 160, 0.16),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 380px at 10% -5%,
+      rgba(19, 73, 121, 0.1),
+      transparent 55%
+    ),
+    var(--background);
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family:
+    var(--font-plus-jakarta),
+    system-ui,
+    -apple-system,
+    sans-serif;
 }
