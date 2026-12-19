@@ -1,4 +1,4 @@
-package com.ooad.portal.application.accountmanagement;
+package com.ooad.portal.application.accountmanagement.internal;
 
 import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
 import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;

@@ -1,5 +1,6 @@
-package com.ooad.portal.application.accountmanagement;
+package com.ooad.portal.application.accountmanagement.web;
 
+import com.ooad.portal.application.accountmanagement.IAuthentication;
 import com.ooad.portal.application.accountmanagement.dto.AuthResult;
 import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
 import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
