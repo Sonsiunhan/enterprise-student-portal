@@ -1,13 +1,20 @@
 package com.ooad.portal.application.accountmanagement;
 
+import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
+import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
 import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
 import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
 import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.common.dto.PageResponse;
+import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 
 /**
- * Subsystem contract for account and RBAC administration ({@code [7]}
- * {@code IAccountAdministration}, UC06).
+ * Subsystem contract for account, RBAC, and enterprise verification
+ * administration ({@code [7]} {@code IAccountAdministration}, UC02, UC04,
+ * UC06).
  *
  * @author @Sonsiunhan
  */
@@ -24,4 +31,28 @@ public interface IAccountAdministration {
 	 * @author @Sonsiunhan
 	 */
 	RoleWithPermissionsResponse updateRolePermissions(Long roleId, UpdateRolePermissionsRequest request);
+
+	/**
+	 * Registers a new enterprise account in {@code PENDING_VERIFICATION} state,
+	 * attaches its verified legal proof file, and notifies active administrators
+	 * via Kafka (UC02).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	EnterpriseProfileResponse registerEnterprise(EnterpriseRegisterRequest request);
+
+	PageResponse<EnterpriseProfileResponse> listEnterprises(EnterpriseVerificationStatus status, String keyword,
+			Pageable pageable);
+
+	EnterpriseProfileResponse getEnterpriseDetail(Long enterpriseUserId);
+
+	/**
+	 * Applies an administrative verification decision ({@code VERIFIED},
+	 * {@code NEED_MORE_INFO}, or {@code REJECTED}), updates the account status, and
+	 * notifies the enterprise via Kafka (UC04).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	EnterpriseProfileResponse verifyEnterprise(Long enterpriseUserId, EnterpriseVerificationRequest request,
+			Long adminUserId);
 }
