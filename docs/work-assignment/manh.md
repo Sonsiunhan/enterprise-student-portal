@@ -3,6 +3,7 @@
 * **Khối lượng:** 7 tasks (`MANH-01` → `MANH-07`, chiếm ~15% tổng khối lượng code).
 * **Phạm vi làm việc cố định:** Chỉ làm trong thư mục **`frontend/src/app/(auth)/register-enterprise`**, **`frontend/src/app/enterprise/*`**, và **`frontend/src/app/discussions/*`** — không đụng vào thư mục của `Nam` và `Tung`.
 * **Cách làm khi API Backend chưa merge xong:** Ngay sau khi `SON-05` hoàn tất trên `main`, bạn có thể dựng giao diện bằng dữ liệu giả (mock) trước, sau đó nối vào `apiClient` khi task Backend tương ứng đã được merge vào `main` (**tuyệt đối không tự kéo nhánh chưa merge của người khác**).
+* **Quy chuẩn giao diện bắt buộc:** Tuân thủ [`docs/ui-ux/README.md`](../ui-ux/README.md) & [`sitemap-and-layouts.md`](../ui-ux/sitemap-and-layouts.md) (tái sử dụng `DashboardShell`, `PageHeader`, bộ component `@/components/ui/*` và đối chiếu trang mẫu `/ui-preview`).
 * **Kiểm tra bắt buộc trước mỗi lần tạo PR:**
   ```bash
   cd frontend && npm run format && npm run lint && npm run typecheck && npm run test && npm run build
@@ -18,7 +19,7 @@
 * **Liên kết thiết kế:** `UC02`, `EnterpriseSignUpForm`
 * **Đầu ra cần hoàn thành:**
   * Trang công khai `/register-enterprise` cho phép doanh nghiệp nhập: Tên doanh nghiệp, Mã số thuế, Email liên hệ, Mật khẩu, Người đại diện, Mô tả/Website.
-  * Ô chọn tải lên tệp hồ sơ minh chứng pháp lý (PDF/JPG/PNG, kiểm tra dung lượng phía client) → upload qua API tệp rồi gửi form đăng ký.
+  * Ô chọn tải lên tệp hồ sơ minh chứng pháp lý (`PDF, JPG, PNG`, tối đa `50 MB/tệp`, kiểm tra phía client) → upload qua API tệp rồi gửi form đăng ký.
   * Màn hình thông báo đăng ký thành công và nhắc doanh nghiệp chờ Quản trị viên xác minh.
 
 ### `MANH-02` — Giao diện Danh sách Yêu cầu của Doanh nghiệp (`UC09` — Phần 1)
