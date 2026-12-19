@@ -1,6 +1,7 @@
 package com.ooad.portal.persistence.repository;
 
 import com.ooad.portal.domain.accountmanagement.Role;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -16,4 +17,7 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 
 	@EntityGraph(attributePaths = "permissions")
 	Optional<Role> findWithPermissionsById(Long id);
+
+	@EntityGraph(attributePaths = "permissions")
+	List<Role> findAllByOrderByIdAsc();
 }

@@ -16,4 +16,6 @@ public interface PermissionRepository extends JpaRepository<Permission, Long> {
 	Optional<Permission> findByCode(String code);
 
 	List<Permission> findAllByIdIn(Collection<Long> ids);
+
+	List<Permission> findAllByOrderByModuleAscCodeAsc();
 }

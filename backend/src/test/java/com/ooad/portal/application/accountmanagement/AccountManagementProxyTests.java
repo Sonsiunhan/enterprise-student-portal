@@ -17,6 +17,7 @@ import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.Permission;
 import com.ooad.portal.domain.accountmanagement.Role;
 import com.ooad.portal.domain.accountmanagement.User;
+import com.ooad.portal.persistence.repository.PermissionRepository;
 import com.ooad.portal.persistence.repository.RoleRepository;
 import com.ooad.portal.persistence.repository.UserRepository;
 import java.time.Instant;
@@ -45,6 +46,9 @@ class AccountManagementProxyTests {
 	private RoleRepository roleRepository;
 
 	@Mock
+	private PermissionRepository permissionRepository;
+
+	@Mock
 	private PasswordEncoder passwordEncoder;
 
 	private JwtTokenService jwtTokenService;
@@ -56,8 +60,8 @@ class AccountManagementProxyTests {
 		jwtTokenService = new JwtTokenService(
 				new JwtProperties("unit-test-secret-key-at-least-32-bytes-long-for-hs256!", 3600_000L, 60L));
 		revocationStore = new TokenRevocationStore();
-		proxy = new AccountManagementProxy(userRepository, roleRepository, passwordEncoder, jwtTokenService,
-				revocationStore);
+		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, passwordEncoder,
+				jwtTokenService, revocationStore);
 	}
 
 	@Test
