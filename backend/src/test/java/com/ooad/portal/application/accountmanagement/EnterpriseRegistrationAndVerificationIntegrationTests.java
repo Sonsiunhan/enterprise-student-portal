@@ -2,7 +2,6 @@ package com.ooad.portal.application.accountmanagement;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -10,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ooad.portal.services.filestorage.InMemoryObjectStorageClient;
 import com.ooad.portal.services.notification.InMemoryNotificationEventBroker;
 import com.ooad.portal.services.notification.NotificationEventType;
 import java.nio.charset.StandardCharsets;
@@ -20,16 +20,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
 /**
  * End-to-end MockMvc integration tests covering the complete UC02 -> UC04 ->
- * UC01 enterprise lifecycle: anonymous proof upload (MinIO), registration,
- * Kafka admin notification, admin approval, Kafka enterprise notification, and
- * login.
+ * UC01 enterprise lifecycle: anonymous presigned proof upload (MinIO),
+ * registration, Kafka admin notification, admin approval, Kafka enterprise
+ * notification, and login.
  *
  * @author @Sonsiunhan
  */
@@ -47,22 +46,36 @@ class EnterpriseRegistrationAndVerificationIntegrationTests {
 	@Autowired
 	private InMemoryNotificationEventBroker notificationBroker;
 
+	@Autowired
+	private InMemoryObjectStorageClient inMemoryStorage;
+
 	@BeforeEach
 	void clearBroker() {
 		notificationBroker.clear();
+		inMemoryStorage.clear();
 	}
 
 	@Test
 	void endToEndUploadRegisterVerifyApproveAndLoginFlow() throws Exception {
-		// 1. Anonymous enterprise uploads PDF legal proof via SON-06 endpoint
+		// 1. Anonymous enterprise uploads PDF legal proof via Presigned URL flow
 		byte[] pdfBytes = "%PDF-1.4\n1 0 obj\n<< /Type /Catalog >>\nendobj\n".getBytes(StandardCharsets.US_ASCII);
-		MockMultipartFile proofMultipart = new MockMultipartFile("file", "giay-phep-kd.pdf", "application/pdf",
-				pdfBytes);
+		String presignBody = objectMapper.writeValueAsString(Map.of("originalFilename", "giay-phep-kd.pdf",
+				"contentType", "application/pdf", "sizeBytes", pdfBytes.length, "purpose", "ENTERPRISE_PROOF"));
+		MvcResult presignResult = mockMvc.perform(
+				post("/api/v1/files/presign-upload").contentType(MediaType.APPLICATION_JSON).content(presignBody))
+				.andExpect(status().isOk()).andReturn();
+		String objectKey = objectMapper.readTree(presignResult.getResponse().getContentAsString()).at("/data/objectKey")
+				.asText();
 
-		MvcResult uploadResult = mockMvc
-				.perform(multipart("/api/v1/files/upload").file(proofMultipart).param("purpose", "ENTERPRISE_PROOF"))
+		inMemoryStorage.putObject(objectKey, pdfBytes, "application/pdf");
+
+		String confirmBody = objectMapper
+				.writeValueAsString(Map.of("objectKey", objectKey, "originalFilename", "giay-phep-kd.pdf",
+						"contentType", "application/pdf", "sha256Hash", "c".repeat(64), "purpose", "ENTERPRISE_PROOF"));
+		MvcResult confirmResult = mockMvc.perform(
+				post("/api/v1/files/confirm-upload").contentType(MediaType.APPLICATION_JSON).content(confirmBody))
 				.andExpect(status().isCreated()).andReturn();
-		long proofFileId = objectMapper.readTree(uploadResult.getResponse().getContentAsString()).path("data")
+		long proofFileId = objectMapper.readTree(confirmResult.getResponse().getContentAsString()).path("data")
 				.path("id").asLong();
 
 		// 2. Anonymous enterprise registers account via UC02

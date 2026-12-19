@@ -64,7 +64,7 @@ public class SecurityConfig {
 						.requestMatchers("/api/v1/health", "/actuator/health", "/api/v1/auth/login",
 								"/api/v1/enterprises/register")
 						.permitAll()
-						.requestMatchers(HttpMethod.POST, "/api/v1/files/upload", "/api/v1/files/presign-upload",
+						.requestMatchers(HttpMethod.POST, "/api/v1/files/presign-upload",
 								"/api/v1/files/confirm-upload")
 						.permitAll().anyRequest().authenticated())
 				.exceptionHandling(ex -> ex
