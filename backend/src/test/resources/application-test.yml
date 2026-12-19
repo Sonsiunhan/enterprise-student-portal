@@ -18,3 +18,9 @@ app:
       secret: test-only-jwt-secret-key-at-least-32-bytes-long-for-hs256!
       expiration-ms: 3600000
       inactivity-timeout-minutes: 60
+  storage:
+    minio:
+      endpoint: http://localhost:9000
+      access-key: test-access
+      secret-key: test-secret
+      bucket: portal-test-files

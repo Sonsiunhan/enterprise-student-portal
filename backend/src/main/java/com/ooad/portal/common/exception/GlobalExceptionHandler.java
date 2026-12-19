@@ -13,6 +13,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
@@ -81,6 +82,13 @@ public class GlobalExceptionHandler {
 		ErrorCode errorCode = ErrorCode.BAD_REQUEST;
 		return ResponseEntity.status(errorCode.getHttpStatus())
 				.body(ApiResponse.error(errorCode.getCode(), "Dữ liệu JSON không đúng định dạng"));
+	}
+
+	@ExceptionHandler(MaxUploadSizeExceededException.class)
+	public ResponseEntity<ApiResponse<Void>> handleMaxUploadSizeExceeded(MaxUploadSizeExceededException ex) {
+		ErrorCode errorCode = ErrorCode.PAYLOAD_TOO_LARGE;
+		return ResponseEntity.status(errorCode.getHttpStatus())
+				.body(ApiResponse.error(errorCode.getCode(), errorCode.getDefaultMessage()));
 	}
 
 	@ExceptionHandler(AccessDeniedException.class)

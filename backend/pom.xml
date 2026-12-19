@@ -21,6 +21,7 @@
         <java.version>21</java.version>
         <spotless.version>2.44.4</spotless.version>
         <jjwt.version>0.12.6</jjwt.version>
+        <minio.version>8.5.17</minio.version>
     </properties>
 
     <dependencies>
@@ -61,6 +62,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Object Storage / MinIO (SON-06) -->
+        <dependency>
+            <groupId>io.minio</groupId>
+            <artifactId>minio</artifactId>
+            <version>${minio.version}</version>
+        </dependency>
+
         <!-- Database & Migrations -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -83,7 +91,6 @@
         <!--
             Các dependency hạ tầng sẽ bật ở các task tiếp theo:
             - org.springframework.kafka:spring-kafka
-            - io.minio:minio
         -->
 
         <!-- Testing -->
