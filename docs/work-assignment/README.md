@@ -84,20 +84,20 @@ Tài liệu này chia nhỏ toàn bộ khối lượng hiện thực hóa mã ng
 | :---: | :---: | :--- | :---: | :---: |
 | `SON-01` | Son | Cấu hình JPA, PostgreSQL, Flyway, chuẩn hóa Response/Exception | Không | — |
 | `SON-02` | Son | Migration V1 & Entities: Account, Role/Permission, AuditLog, FileMetadata | `SON-01` | — |
-| `SON-03` | Son | Migration V2 & Entities: Requirement, Class/Group, Execution, Discussion, Evaluation + Seed data | `SON-02` | — |
-| `SON-04` | Son | Spring Security + JWT + Khóa tạm 15p + API Login/Me (`UC01`) | `SON-02` | — |
-| `SON-05` | Son | Khung mẫu FE: API Client, Auth Guard theo 4 vai trò, App Shell & Form mẫu | `SON-04` | — |
-| `SON-06` | Son | Kết nối MinIO Object Storage & API Upload/Download/SHA-256 (`FileStorage`) | `SON-02`, `SON-04` | — |
-| `SON-07` | Son | Cấu hình Kafka Producer/Consumer & Dịch vụ gửi thông báo (`Notification`) | `SON-02` | — |
+| `SON-03` | Son | Migration V2 & Entities: Requirement/Milestone, Class/AssignmentMilestone/Group, Execution, Discussion, Evaluation + Seed data | `SON-02` | — |
+| `SON-04` | Son | Spring Security + JWT + Khóa tạm 15p (lần sai 5) + Hết phiên 60p + API Login/Me (`UC01`) | `SON-02` | — |
+| `SON-05` | Son | Khung mẫu FE: API Client, Auth Guard theo 4 vai trò & tích hợp `DashboardShell` | `SON-04` | — |
+| `SON-06` | Son | Kết nối MinIO Object Storage & API Upload/Download/SHA-256 (`Services.FileStorage`) | `SON-02`, `SON-04` | — |
+| `SON-07` | Son | Cấu hình Kafka Producer/Consumer, Retry/DLQ & Dịch vụ thông báo (`Services.Notification`) | `SON-02` | — |
 | `SON-08` | Son | API Ma trận phân quyền RBAC theo vai trò (`UC06`) | `SON-04` | — |
 | `SON-09` | Son | API Đăng ký DN & Admin xác minh/từ chối DN (`UC02`, `UC04`) | `SON-04`, `SON-06`, `SON-07` | — |
 | `SON-10` | Son | API Giảng viên giao/cập nhật/hủy bài tập lớp học phần (`UC13`) | `SON-03`, `SON-04`, `SON-07` | — |
-| `SON-11` | Son | API Sinh viên tạo nhóm, mời thành viên, phản hồi & rời nhóm (`UC16`) | `SON-03`, `SON-04`, `SON-07` | — |
+| `SON-11` | Son | API Sinh viên tạo nhóm, mời, phản hồi, chuyển trưởng nhóm & rời/giải tán nhóm (`UC16`) | `SON-03`, `SON-04`, `SON-07` | — |
 | `SON-12` | Son | API Cập nhật tiến độ & Nộp phiên bản sản phẩm qua MinIO (`UC17`) | `SON-03`, `SON-06`, `SON-11` | — |
-| `SON-13` | Son | API & WebSocket 4 kênh thảo luận + kiểm duyệt xóa mềm (`UC15`) | `SON-03`, `SON-04` | — |
-| `SON-14` | Son | Ghi AuditLog, API quản lý sự cố & xuất báo cáo CSV/XLSX (`UC07`, `UC08`) | `SON-02`, `SON-04` | — |
-| `SON-15` | Son | Mock `TrainingSystem` & API đồng bộ dữ liệu học kỳ/lớp/SV (`UC19`) | `SON-03`, `SON-04` | — |
-| `SON-16` | Son | API Gia hạn mốc & xuất bảng điểm bài tập CSV/XLSX (`UC14`) | `SON-03`, `SON-04` | — |
+| `SON-13` | Son | API & WebSocket 4 kênh thảo luận (Kafka + Persist-before-Publish) + kiểm duyệt (`UC15`) | `SON-03`, `SON-04` | — |
+| `SON-14` | Son | Ghi AuditLog bất đồng bộ, quản lý sự cố, kết xuất log định kỳ 8h & xuất CSV/XLSX (`UC07`, `UC08`) | `SON-02`, `SON-04` | — |
+| `SON-15` | Son | Mock `TrainingSystem` & API đồng bộ snapshot học kỳ/lớp/SV (`UC19`) | `SON-03`, `SON-04` | — |
+| `SON-16` | Son | API Gia hạn mốc lớp (`AssignmentMilestone`) & xuất bảng điểm CSV/XLSX (`UC14`) | `SON-03`, `SON-04` | — |
 | `SON-17` | Son | Nâng cấp CI chạy Integration Test với PostgreSQL thật | `SON-03`, `SON-04` | — |
 | `SON-18` | Son | Ghép cấu hình tổng thể & kiểm thử khép kín toàn luồng E2E | Các task chính hoàn tất | — |
 | `HIEU-01` | Hieu | API Xem/cập nhật hồ sơ cá nhân & đổi mật khẩu (`UC03`) | `SON-02`, `SON-04` | — |
@@ -125,6 +125,6 @@ Tài liệu này chia nhỏ toàn bộ khối lượng hiện thực hóa mã ng
 | `TUNG-02` | Tung | Giao diện GV chọn lớp, tùy chỉnh mốc & giao bài tập (`UC13`) | `SON-05` | `SON-10` |
 | `TUNG-03` | Tung | Giao diện GV theo dõi nhóm, chấm/công bố điểm & xuất Excel (`UC14`) | `SON-05` | `HIEU-06`, `SON-16` |
 | `TUNG-04` | Tung | Giao diện SV xem bài tập lớp, tạo nhóm & mời thành viên (`UC16`) | `SON-05` | `SON-11` |
-| `TUNG-05` | Tung | Giao diện SV chấp nhận/từ chối lời mời & rời nhóm (`UC16`) | `TUNG-04` | `SON-11` |
+| `TUNG-05` | Tung | Giao diện SV phản hồi lời mời, chuyển trưởng nhóm & rời/giải tán nhóm (`UC16`) | `TUNG-04` | `SON-11` |
 | `TUNG-06` | Tung | Giao diện Trưởng nhóm cập nhật % tiến độ & nộp tệp sản phẩm (`UC17`) | `SON-05` | `SON-06`, `SON-12` |
 | `TUNG-07` | Tung | Giao diện SV xem bảng điểm GV & kết quả nghiệm thu DN (`UC18`) | `SON-05` | `HIEU-07` |

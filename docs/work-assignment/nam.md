@@ -3,6 +3,7 @@
 * **Khối lượng:** 7 tasks (`NAM-01` → `NAM-07`, chiếm ~15% tổng khối lượng code).
 * **Phạm vi làm việc cố định:** Chỉ làm trong thư mục **`frontend/src/app/(auth)/login`**, **`frontend/src/app/profile`**, và **`frontend/src/app/admin/*`** — tách biệt hoàn toàn với thư mục của `Manh` và `Tung` để không bị xung đột file.
 * **Cách làm khi API Backend chưa merge xong:** Ngay sau khi `SON-05` hoàn tất trên `main`, bạn có thể dựng giao diện bằng dữ liệu giả (mock) trước, sau đó nối vào `apiClient` khi task Backend tương ứng đã được merge vào `main` (**tuyệt đối không tự kéo nhánh chưa merge của người khác**).
+* **Quy chuẩn giao diện bắt buộc:** Tuân thủ [`docs/ui-ux/README.md`](../ui-ux/README.md) & [`sitemap-and-layouts.md`](../ui-ux/sitemap-and-layouts.md) (tái sử dụng `DashboardShell`, `PageHeader`, bộ component `@/components/ui/*` và đối chiếu trang mẫu `/ui-preview`).
 * **Kiểm tra bắt buộc trước mỗi lần tạo PR:**
   ```bash
   cd frontend && npm run format && npm run lint && npm run typecheck && npm run test && npm run build
@@ -19,7 +20,7 @@
 * **Đầu ra cần hoàn thành:**
   * Trang `/login` gồm form nhập Email/Tên đăng nhập và Mật khẩu (có kiểm tra không để trống, định dạng hợp lệ).
   * Gọi API `POST /api/v1/auth/login`, lưu trạng thái vào `AuthContext` và tự điều hướng về trang chính tương ứng với vai trò (`Admin`, `Enterprise`, `Lecturer`, `Student`).
-  * Hiển thị rõ thông báo lỗi khi sai tài khoản/mật khẩu hoặc khi tài khoản đang bị khóa tạm 15 phút.
+  * Hiển thị rõ thông báo lỗi khi sai tài khoản/mật khẩu hoặc khi tài khoản đang bị khóa tạm 15 phút (lần sai liên tiếp thứ 5).
 
 ### `NAM-02` — Giao diện Quản lý hồ sơ cá nhân & Đổi mật khẩu (`UC03`)
 * **Nhánh Git bắt buộc:** `feat/profile/nam-profile-page`
@@ -29,6 +30,7 @@
   * Trang `/profile` gồm 2 khu vực rõ ràng:
     1. Form xem và cập nhật thông tin hồ sơ cá nhân (`GET` / `PUT /api/v1/profile/me`).
     2. Form đổi mật khẩu (nhập mật khẩu hiện tại, mật khẩu mới, xác nhận mật khẩu mới khớp nhau → gọi `PUT /api/v1/profile/password`).
+  * Khi dữ liệu hồ sơ không hợp lệ hoặc mật khẩu cũ sai: hiển thị thông báo lỗi rõ ràng, giữ nguyên phiên chỉnh sửa để người dùng nhập lại (kèm lựa chọn Hủy).
 
 ### `NAM-03` — Giao diện Admin xác minh tài khoản Doanh nghiệp (`UC04`)
 * **Nhánh Git bắt buộc:** `feat/admin/nam-enterprise-verification-ui`
