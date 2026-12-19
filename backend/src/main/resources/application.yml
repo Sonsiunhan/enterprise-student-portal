@@ -18,6 +18,11 @@ spring:
     multipart:
       max-file-size: 50MB
       max-request-size: 55MB
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: ${KAFKA_NOTIFICATION_GROUP_ID:portal-notification-worker}
+      auto-offset-reset: earliest
 
 server:
   port: ${BACKEND_PORT:8080}
@@ -45,3 +50,14 @@ app:
       access-key: ${MINIO_ROOT_USER:minioadmin}
       secret-key: ${MINIO_ROOT_PASSWORD:minioadmin_dev_password}
       bucket: ${MINIO_BUCKET:portal-files}
+  notification:
+    kafka:
+      enabled: ${NOTIFICATION_KAFKA_ENABLED:true}
+      topic: ${KAFKA_NOTIFICATION_TOPIC:notification.events}
+      dlq-topic: ${KAFKA_NOTIFICATION_DLQ_TOPIC:notification.dlq}
+    retry:
+      enabled: ${NOTIFICATION_RETRY_ENABLED:true}
+      max-attempts: ${NOTIFICATION_RETRY_MAX_ATTEMPTS:3}
+      initial-backoff-ms: ${NOTIFICATION_RETRY_INITIAL_BACKOFF_MS:2000}
+      backoff-multiplier: ${NOTIFICATION_RETRY_BACKOFF_MULTIPLIER:2.0}
+      poll-interval-ms: ${NOTIFICATION_RETRY_POLL_INTERVAL_MS:30000}

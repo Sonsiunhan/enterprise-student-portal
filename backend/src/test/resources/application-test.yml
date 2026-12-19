@@ -11,6 +11,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  kafka:
+    listener:
+      auto-startup: false
 
 app:
   security:
@@ -24,3 +27,14 @@ app:
       access-key: test-access
       secret-key: test-secret
       bucket: portal-test-files
+  notification:
+    kafka:
+      enabled: false
+      topic: notification.events
+      dlq-topic: notification.dlq
+    retry:
+      enabled: false
+      max-attempts: 3
+      initial-backoff-ms: 1000
+      backoff-multiplier: 2.0
+      poll-interval-ms: 60000
