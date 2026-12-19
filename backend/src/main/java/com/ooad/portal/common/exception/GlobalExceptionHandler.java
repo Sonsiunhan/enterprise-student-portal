@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -80,6 +81,13 @@ public class GlobalExceptionHandler {
 		ErrorCode errorCode = ErrorCode.BAD_REQUEST;
 		return ResponseEntity.status(errorCode.getHttpStatus())
 				.body(ApiResponse.error(errorCode.getCode(), "Dữ liệu JSON không đúng định dạng"));
+	}
+
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<ApiResponse<Void>> handleAccessDenied(AccessDeniedException ex) {
+		ErrorCode errorCode = ErrorCode.FORBIDDEN;
+		return ResponseEntity.status(errorCode.getHttpStatus())
+				.body(ApiResponse.error(errorCode.getCode(), errorCode.getDefaultMessage()));
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
