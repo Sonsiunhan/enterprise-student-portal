@@ -2,7 +2,7 @@ package com.ooad.portal.services.notification;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
-import com.ooad.portal.persistence.repository.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

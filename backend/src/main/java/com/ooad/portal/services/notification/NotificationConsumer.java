@@ -2,7 +2,7 @@ package com.ooad.portal.services.notification;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ooad.portal.persistence.repository.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import java.time.Instant;
 import java.util.Optional;
 import org.slf4j.Logger;

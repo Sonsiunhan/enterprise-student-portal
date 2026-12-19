@@ -10,8 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ooad.portal.domain.accountmanagement.User;
-import com.ooad.portal.persistence.repository.NotificationRecordRepository;
-import com.ooad.portal.persistence.repository.UserRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import com.ooad.portal.services.notification.INotificationService;
 import com.ooad.portal.services.notification.InMemoryNotificationEventBroker;
 import com.ooad.portal.services.notification.NotificationChannel;

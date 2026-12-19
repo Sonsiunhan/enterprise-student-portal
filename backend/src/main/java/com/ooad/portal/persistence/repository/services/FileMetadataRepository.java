@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.services;
 
 import com.ooad.portal.services.filestorage.FileMetadata;
 import java.util.List;

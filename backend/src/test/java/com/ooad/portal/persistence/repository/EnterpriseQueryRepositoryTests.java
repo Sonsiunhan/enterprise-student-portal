@@ -7,6 +7,8 @@ import com.ooad.portal.domain.accountmanagement.Enterprise;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
 import com.ooad.portal.domain.accountmanagement.User;
 import com.ooad.portal.persistence.config.JpaAuditingConfig;
+import com.ooad.portal.persistence.repository.accountmanagement.EnterpriseRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

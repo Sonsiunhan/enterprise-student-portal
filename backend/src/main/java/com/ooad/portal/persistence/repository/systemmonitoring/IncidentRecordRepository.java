@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.systemmonitoring;
 
 import com.ooad.portal.domain.systemmonitoring.IncidentRecord;
 import com.ooad.portal.domain.systemmonitoring.IncidentStatus;

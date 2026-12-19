@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.accountmanagement;
 
 import com.ooad.portal.domain.accountmanagement.Permission;
 import java.util.Collection;

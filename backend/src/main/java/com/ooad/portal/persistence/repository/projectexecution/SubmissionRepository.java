@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.projectexecution;
 
 import com.ooad.portal.domain.projectexecution.Submission;
 import java.util.List;

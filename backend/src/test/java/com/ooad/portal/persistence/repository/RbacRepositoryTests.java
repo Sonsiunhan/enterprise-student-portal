@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ooad.portal.domain.accountmanagement.Permission;
 import com.ooad.portal.domain.accountmanagement.Role;
 import com.ooad.portal.persistence.config.JpaAuditingConfig;
+import com.ooad.portal.persistence.repository.accountmanagement.PermissionRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.RoleRepository;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.accountmanagement;
 
 import com.ooad.portal.domain.accountmanagement.Student;
 import java.util.Optional;

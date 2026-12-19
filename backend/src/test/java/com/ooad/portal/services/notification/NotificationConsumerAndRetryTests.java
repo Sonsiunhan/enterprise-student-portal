@@ -11,7 +11,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ooad.portal.persistence.repository.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

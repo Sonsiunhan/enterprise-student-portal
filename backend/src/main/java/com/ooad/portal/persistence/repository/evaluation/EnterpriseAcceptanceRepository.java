@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.evaluation;
 
 import com.ooad.portal.domain.evaluation.EnterpriseAcceptance;
 import java.util.List;

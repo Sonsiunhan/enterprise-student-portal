@@ -9,7 +9,7 @@ import static org.mockito.Mockito.when;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
-import com.ooad.portal.persistence.repository.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.classandgroup;
 
 import com.ooad.portal.domain.classandgroup.AssignmentMilestone;
 import java.util.List;

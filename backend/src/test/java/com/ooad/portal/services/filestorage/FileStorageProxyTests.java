@@ -7,8 +7,8 @@ import static org.mockito.Mockito.when;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
-import com.ooad.portal.persistence.repository.FileMetadataRepository;
-import com.ooad.portal.persistence.repository.UserRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
+import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;

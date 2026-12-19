@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.systemmonitoring;
 
 import com.ooad.portal.domain.systemmonitoring.AuditLog;
 import java.time.Instant;

@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.communication;
 
 import com.ooad.portal.domain.communication.ChannelType;
 import com.ooad.portal.domain.communication.DiscussionChannel;

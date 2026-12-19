@@ -1,4 +1,4 @@
-package com.ooad.portal.persistence.repository;
+package com.ooad.portal.persistence.repository.requirementmanagement;
 
 import com.ooad.portal.domain.requirementmanagement.Requirement;
 import com.ooad.portal.domain.requirementmanagement.RequirementStatus;
