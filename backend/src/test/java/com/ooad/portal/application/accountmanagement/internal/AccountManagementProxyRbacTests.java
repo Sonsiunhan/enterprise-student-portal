@@ -1,4 +1,4 @@
-package com.ooad.portal.application.accountmanagement;
+package com.ooad.portal.application.accountmanagement.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -12,17 +12,10 @@ import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResp
 import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
-import com.ooad.portal.common.security.JwtProperties;
-import com.ooad.portal.common.security.JwtTokenService;
-import com.ooad.portal.common.security.TokenRevocationStore;
 import com.ooad.portal.domain.accountmanagement.Permission;
 import com.ooad.portal.domain.accountmanagement.Role;
-import com.ooad.portal.persistence.repository.EnterpriseRepository;
-import com.ooad.portal.persistence.repository.FileMetadataRepository;
 import com.ooad.portal.persistence.repository.PermissionRepository;
 import com.ooad.portal.persistence.repository.RoleRepository;
-import com.ooad.portal.persistence.repository.UserRepository;
-import com.ooad.portal.services.notification.INotificationService;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -31,10 +24,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Unit tests verifying {@link AccountManagementProxy} RBAC administration logic
+ * Unit tests verifying {@link RbacManagementService} RBAC administration logic
  * including Admin minimum-privilege protection (UC06).
  *
  * @author @Sonsiunhan
@@ -43,35 +35,16 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 class AccountManagementProxyRbacTests {
 
 	@Mock
-	private UserRepository userRepository;
-
-	@Mock
 	private RoleRepository roleRepository;
 
 	@Mock
 	private PermissionRepository permissionRepository;
 
-	@Mock
-	private EnterpriseRepository enterpriseRepository;
-
-	@Mock
-	private FileMetadataRepository fileMetadataRepository;
-
-	@Mock
-	private INotificationService notificationService;
-
-	@Mock
-	private PasswordEncoder passwordEncoder;
-
-	private AccountManagementProxy proxy;
+	private RbacManagementService proxy;
 
 	@BeforeEach
 	void setUp() {
-		JwtTokenService jwtTokenService = new JwtTokenService(
-				new JwtProperties("unit-test-secret-key-at-least-32-bytes-long-for-hs256!", 3600_000L, 60L));
-		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, enterpriseRepository,
-				fileMetadataRepository, notificationService, passwordEncoder, jwtTokenService,
-				new TokenRevocationStore());
+		proxy = new RbacManagementService(roleRepository, permissionRepository);
 	}
 
 	@Test

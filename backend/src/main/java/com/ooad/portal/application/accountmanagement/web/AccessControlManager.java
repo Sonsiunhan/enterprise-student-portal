@@ -1,5 +1,6 @@
-package com.ooad.portal.application.accountmanagement;
+package com.ooad.portal.application.accountmanagement.web;
 
+import com.ooad.portal.application.accountmanagement.IAccountAdministration;
 import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
 import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
 import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
