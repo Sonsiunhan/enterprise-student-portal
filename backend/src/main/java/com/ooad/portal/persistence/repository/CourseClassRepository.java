@@ -1,0 +1,20 @@
+package com.ooad.portal.persistence.repository;
+
+import com.ooad.portal.domain.classandgroup.CourseClass;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+/**
+ * Persistence repository for {@link CourseClass} records.
+ *
+ * @author @Sonsiunhan
+ */
+public interface CourseClassRepository extends JpaRepository<CourseClass, Long> {
+
+	Optional<CourseClass> findByClassCode(String classCode);
+
+	List<CourseClass> findByLecturerUserId(Long lecturerId);
+
+	List<CourseClass> findBySemester(String semester);
+}
