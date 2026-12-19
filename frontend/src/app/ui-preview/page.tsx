@@ -151,7 +151,7 @@ export default function UiPreviewPage() {
   }
 
   return (
-    <DashboardShell role={role}>
+    <DashboardShell role={role} previewMode>
       {toast && (
         <div className="fixed top-20 right-6 z-50 flex items-center gap-2 rounded-full bg-ocean px-4 py-2 text-xs font-semibold text-white shadow-lg">
           <span className="h-2 w-2 rounded-full bg-primary" />

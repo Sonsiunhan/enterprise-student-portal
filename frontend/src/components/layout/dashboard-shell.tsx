@@ -1,6 +1,16 @@
-import type { ReactNode } from "react";
+"use client";
 
-export type UserRoleKey = "ADMIN" | "ENTERPRISE" | "LECTURER" | "STUDENT";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
+import {
+  ROLE_DISPLAY_LABEL,
+  ROLE_HOME_PATH,
+  ROLE_NAV_ITEMS,
+} from "@/lib/role-routes";
+import type { UserRole } from "@/types/api";
+
+export type UserRoleKey = UserRole;
 
 export interface NavItem {
   label: string;
@@ -59,14 +69,61 @@ export const ROLE_META: Record<
   },
 };
 
+function computeInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter((part) => part.length > 0);
+  if (parts.length === 0) {
+    return "ES";
+  }
+  if (parts.length === 1) {
+    return parts[0].slice(0, 2).toUpperCase();
+  }
+  return (
+    parts[parts.length - 2][0] + parts[parts.length - 1][0]
+  ).toUpperCase();
+}
+
+export interface DashboardShellProps {
+  role: UserRoleKey;
+  children: ReactNode;
+  userName?: string;
+  onLogout?: () => void;
+  previewMode?: boolean;
+}
+
+/**
+ * Shared Light-Mode shell featuring the Floating Top Pill Navigation bar.
+ * Preserves hash navigation in {@code previewMode} for /ui-preview while using
+ * Next.js App Router links and active pathname detection on real routes.
+ *
+ * @author @Sonsiunhan
+ */
 export function DashboardShell({
   role,
   children,
-}: {
-  role: UserRoleKey;
-  children: ReactNode;
-}) {
+  userName,
+  onLogout,
+  previewMode = false,
+}: DashboardShellProps) {
+  const pathname = usePathname();
   const meta = ROLE_META[role];
+  const displayName = userName?.trim() ? userName : meta.userName;
+  const initials = userName?.trim() ? computeInitials(userName) : meta.initials;
+  const roleLabel = ROLE_DISPLAY_LABEL[role];
+
+  const navItems: NavItem[] = previewMode
+    ? meta.nav
+    : ROLE_NAV_ITEMS[role].map((item) => ({
+        ...item,
+        active:
+          pathname === item.href ||
+          (pathname?.startsWith(`${item.href}/`) ?? false),
+      }));
+
+  const homeHref = previewMode ? "#home" : ROLE_HOME_PATH[role];
+  const profileHref = previewMode ? "#profile" : "/profile";
 
   return (
     <div className="flex min-h-screen flex-1 flex-col">
@@ -74,37 +131,59 @@ export function DashboardShell({
       <header className="sticky top-0 z-30 px-4 pt-4 pb-2 sm:px-6">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 rounded-full border border-white/80 bg-white/85 px-4 py-2 shadow-[0_8px_28px_rgba(19,73,121,0.08)] backdrop-blur-md">
           {/* Thương hiệu */}
-          <a href="#home" className="flex items-center gap-2.5 pl-1">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ocean text-xs font-bold text-white shadow-xs">
-              ES
-              <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-primary" />
-            </span>
-            <span className="text-sm font-bold tracking-tight text-ocean-dark">
-              Enterprise<span className="text-ocean-light">Portal</span>
-            </span>
-          </a>
+          {previewMode ? (
+            <a href={homeHref} className="flex items-center gap-2.5 pl-1">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ocean text-xs font-bold text-white shadow-xs">
+                ES
+                <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-primary" />
+              </span>
+              <span className="text-sm font-bold tracking-tight text-ocean-dark">
+                Enterprise<span className="text-ocean-light">Portal</span>
+              </span>
+            </a>
+          ) : (
+            <Link href={homeHref} className="flex items-center gap-2.5 pl-1">
+              <span className="relative flex h-9 w-9 items-center justify-center rounded-full bg-ocean text-xs font-bold text-white shadow-xs">
+                ES
+                <span className="absolute -right-0.5 -bottom-0.5 h-3 w-3 rounded-full border-2 border-white bg-primary" />
+              </span>
+              <span className="text-sm font-bold tracking-tight text-ocean-dark">
+                Enterprise<span className="text-ocean-light">Portal</span>
+              </span>
+            </Link>
+          )}
 
           {/* Cụm Menu chính căn giữa dạng Pill */}
           <nav className="flex flex-wrap items-center gap-1 rounded-full bg-background/80 p-1">
-            {meta.nav.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className={`flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
-                  item.active
-                    ? "bg-ocean text-white shadow-xs"
-                    : "text-foreground/80 hover:bg-white/70 hover:text-ocean"
-                }`}
-              >
-                {item.active && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                )}
-                {item.label}
-              </a>
-            ))}
+            {navItems.map((item) => {
+              const classes = `flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-medium transition-all ${
+                item.active
+                  ? "bg-ocean text-white shadow-xs"
+                  : "text-foreground/80 hover:bg-white/70 hover:text-ocean"
+              }`;
+
+              const content = (
+                <>
+                  {item.active && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+                  )}
+                  {item.label}
+                </>
+              );
+
+              return previewMode ? (
+                <a key={item.label} href={item.href} className={classes}>
+                  {content}
+                </a>
+              ) : (
+                <Link key={item.href} href={item.href} className={classes}>
+                  {content}
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Cụm Thông báo & Hồ sơ góc phải */}
+          {/* Cụm Thông báo, Hồ sơ & Đăng xuất góc phải */}
           <div className="flex items-center gap-2 pr-1">
             <button
               type="button"
@@ -128,18 +207,45 @@ export function DashboardShell({
               <span className="absolute top-1.5 right-2 h-2 w-2 rounded-full bg-primary ring-2 ring-white" />
             </button>
 
-            <a
-              href="#profile"
-              title={`${meta.userName} · ${meta.label} (Bấm để xem hồ sơ)`}
-              className="flex items-center gap-2 rounded-full bg-background/80 py-1 pr-3 pl-1 transition-colors hover:bg-ocean-soft"
-            >
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ocean text-[11px] font-bold text-white">
-                {meta.initials}
-              </span>
-              <span className="hidden text-xs font-semibold text-ocean-dark sm:inline">
-                {meta.userName}
-              </span>
-            </a>
+            {previewMode ? (
+              <a
+                href={profileHref}
+                title={`${displayName} · ${roleLabel} (Bấm để xem hồ sơ)`}
+                className="flex items-center gap-2 rounded-full bg-background/80 py-1 pr-3 pl-1 transition-colors hover:bg-ocean-soft"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ocean text-[11px] font-bold text-white">
+                  {initials}
+                </span>
+                <span className="hidden text-xs font-semibold text-ocean-dark sm:inline">
+                  {displayName}
+                </span>
+              </a>
+            ) : (
+              <Link
+                href={profileHref}
+                title={`${displayName} · ${roleLabel} (Bấm để xem hồ sơ)`}
+                className="flex items-center gap-2 rounded-full bg-background/80 py-1 pr-3 pl-1 transition-colors hover:bg-ocean-soft"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-full bg-ocean text-[11px] font-bold text-white">
+                  {initials}
+                </span>
+                <span className="hidden text-xs font-semibold text-ocean-dark sm:inline">
+                  {displayName}
+                </span>
+              </Link>
+            )}
+
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+                className="inline-flex h-9 cursor-pointer items-center rounded-full bg-background/80 px-3 text-xs font-semibold text-ocean transition-colors hover:bg-danger-soft hover:text-danger"
+              >
+                Đăng xuất
+              </button>
+            )}
           </div>
         </div>
       </header>
