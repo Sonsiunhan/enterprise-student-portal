@@ -17,12 +17,8 @@ import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.Permission;
 import com.ooad.portal.domain.accountmanagement.Role;
 import com.ooad.portal.domain.accountmanagement.User;
-import com.ooad.portal.persistence.repository.EnterpriseRepository;
-import com.ooad.portal.persistence.repository.FileMetadataRepository;
-import com.ooad.portal.persistence.repository.PermissionRepository;
 import com.ooad.portal.persistence.repository.RoleRepository;
 import com.ooad.portal.persistence.repository.UserRepository;
-import com.ooad.portal.services.notification.INotificationService;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
@@ -34,8 +30,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Unit tests verifying {@link AccountManagementProxy} login, lockout,
- * verification status, and logout revocation rules.
+ * Unit tests verifying {@link AuthenticationService} login, lockout,
+ * verification status, and logout revocation rules (UC01).
  *
  * @author @Sonsiunhan
  */
@@ -49,31 +45,19 @@ class AccountManagementProxyTests {
 	private RoleRepository roleRepository;
 
 	@Mock
-	private PermissionRepository permissionRepository;
-
-	@Mock
-	private EnterpriseRepository enterpriseRepository;
-
-	@Mock
-	private FileMetadataRepository fileMetadataRepository;
-
-	@Mock
-	private INotificationService notificationService;
-
-	@Mock
 	private PasswordEncoder passwordEncoder;
 
 	private JwtTokenService jwtTokenService;
 	private TokenRevocationStore revocationStore;
-	private AccountManagementProxy proxy;
+	private AuthenticationService proxy;
 
 	@BeforeEach
 	void setUp() {
 		jwtTokenService = new JwtTokenService(
 				new JwtProperties("unit-test-secret-key-at-least-32-bytes-long-for-hs256!", 3600_000L, 60L));
 		revocationStore = new TokenRevocationStore();
-		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, enterpriseRepository,
-				fileMetadataRepository, notificationService, passwordEncoder, jwtTokenService, revocationStore);
+		proxy = new AuthenticationService(userRepository, roleRepository, passwordEncoder, jwtTokenService,
+				revocationStore);
 	}
 
 	@Test

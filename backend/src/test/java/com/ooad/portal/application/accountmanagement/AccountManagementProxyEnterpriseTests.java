@@ -13,9 +13,6 @@ import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterReque
 import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
-import com.ooad.portal.common.security.JwtProperties;
-import com.ooad.portal.common.security.JwtTokenService;
-import com.ooad.portal.common.security.TokenRevocationStore;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.Enterprise;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
@@ -23,7 +20,6 @@ import com.ooad.portal.domain.accountmanagement.Role;
 import com.ooad.portal.domain.accountmanagement.User;
 import com.ooad.portal.persistence.repository.EnterpriseRepository;
 import com.ooad.portal.persistence.repository.FileMetadataRepository;
-import com.ooad.portal.persistence.repository.PermissionRepository;
 import com.ooad.portal.persistence.repository.RoleRepository;
 import com.ooad.portal.persistence.repository.UserRepository;
 import com.ooad.portal.services.filestorage.FileMetadata;
@@ -41,7 +37,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 /**
- * Unit tests verifying {@link AccountManagementProxy} UC02 enterprise
+ * Unit tests verifying {@link EnterpriseVerificationService} UC02 enterprise
  * registration and UC04 administrative verification logic.
  *
  * @author @Sonsiunhan
@@ -56,9 +52,6 @@ class AccountManagementProxyEnterpriseTests {
 	private RoleRepository roleRepository;
 
 	@Mock
-	private PermissionRepository permissionRepository;
-
-	@Mock
 	private EnterpriseRepository enterpriseRepository;
 
 	@Mock
@@ -70,15 +63,12 @@ class AccountManagementProxyEnterpriseTests {
 	@Mock
 	private PasswordEncoder passwordEncoder;
 
-	private AccountManagementProxy proxy;
+	private EnterpriseVerificationService proxy;
 
 	@BeforeEach
 	void setUp() {
-		JwtTokenService jwtTokenService = new JwtTokenService(
-				new JwtProperties("unit-test-secret-key-at-least-32-bytes-long-for-hs256!", 3600_000L, 60L));
-		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, enterpriseRepository,
-				fileMetadataRepository, notificationService, passwordEncoder, jwtTokenService,
-				new TokenRevocationStore());
+		proxy = new EnterpriseVerificationService(userRepository, roleRepository, enterpriseRepository,
+				fileMetadataRepository, notificationService, passwordEncoder);
 	}
 
 	@Test
