@@ -17,9 +17,11 @@ public enum ErrorCode {
 									"ACCOUNT_LOCKED", "Tài khoản tạm thời bị khóa"), NOT_FOUND(HttpStatus.NOT_FOUND,
 											"NOT_FOUND",
 											"Không tìm thấy dữ liệu yêu cầu"), CONFLICT(HttpStatus.CONFLICT, "CONFLICT",
-													"Dữ liệu bị trùng lặp hoặc xung đột trạng thái"), INTERNAL_ERROR(
-															HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
-															"Hệ thống đang bận, vui lòng thử lại sau");
+													"Dữ liệu bị trùng lặp hoặc xung đột trạng thái"), PAYLOAD_TOO_LARGE(
+															HttpStatus.PAYLOAD_TOO_LARGE, "PAYLOAD_TOO_LARGE",
+															"Kích thước tệp vượt quá giới hạn cho phép (tối đa 50 MB)"), INTERNAL_ERROR(
+																	HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+																	"Hệ thống đang bận, vui lòng thử lại sau");
 
 	private final HttpStatus httpStatus;
 	private final String code;
