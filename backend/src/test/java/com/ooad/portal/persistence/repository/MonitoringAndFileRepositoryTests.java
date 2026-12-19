@@ -53,8 +53,8 @@ class MonitoringAndFileRepositoryTests {
 
 	@Test
 	void savesFileMetadataAndLinksEnterpriseProofFile() {
-		Role enterpriseRole = roleRepository.saveAndFlush(new Role("ENTERPRISE", "Enterprise", "Enterprise role"));
-		Role adminRole = roleRepository.saveAndFlush(new Role("ADMIN", "Admin", "Admin role"));
+		Role enterpriseRole = findOrCreateRole("ENTERPRISE", "Enterprise");
+		Role adminRole = findOrCreateRole("ADMIN", "Admin");
 
 		User enterpriseUser = userRepository.saveAndFlush(new User("partner@tech.vn", "hash", "Tech Partner",
 				"0909999999", AccountStatus.PENDING_VERIFICATION, enterpriseRole));
@@ -84,7 +84,7 @@ class MonitoringAndFileRepositoryTests {
 
 	@Test
 	void savesAppendOnlyAuditLogAndTracksIncidentRecord() {
-		Role adminRole = roleRepository.saveAndFlush(new Role("ADMIN", "Admin", "Admin role"));
+		Role adminRole = findOrCreateRole("ADMIN", "Admin");
 		User admin = userRepository.saveAndFlush(
 				new User("sec@vnu.edu.vn", "hash", "Security Admin", null, AccountStatus.ACTIVE, adminRole));
 
@@ -109,5 +109,9 @@ class MonitoringAndFileRepositoryTests {
 		assertThat(incidentRecordRepository.findByStatus(IncidentStatus.RESOLVED, PageRequest.of(0, 10))
 				.getTotalElements()).isEqualTo(1);
 		assertThat(incident.getResolvedAt()).isEqualTo(resolvedAt);
+	}
+
+	private Role findOrCreateRole(String code, String name) {
+		return roleRepository.findByCode(code).orElseGet(() -> roleRepository.saveAndFlush(new Role(code, name, name)));
 	}
 }

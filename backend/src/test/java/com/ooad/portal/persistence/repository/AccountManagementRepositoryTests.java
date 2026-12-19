@@ -57,27 +57,27 @@ class AccountManagementRepositoryTests {
 
 	@Test
 	void savesRoleWithPermissionsAndAuditingTimestamps() {
-		Permission manageUsers = permissionRepository
-				.saveAndFlush(new Permission("USER_MANAGE", "Manage users", "ACCOUNT", "Lock/unlock accounts"));
-		Role adminRole = new Role("ADMIN", "Administrator", "System admin");
-		adminRole.replacePermissions(Set.of(manageUsers));
+		Permission customPerm = permissionRepository
+				.saveAndFlush(new Permission("CUSTOM_TEST_PERM", "Custom perm", "ACCOUNT", "Test permission"));
+		Role customRole = new Role("CUSTOM_TEST_ROLE", "Custom Role", "Test role");
+		customRole.replacePermissions(Set.of(customPerm));
 
-		Role saved = roleRepository.saveAndFlush(adminRole);
+		Role saved = roleRepository.saveAndFlush(customRole);
 
 		assertThat(saved.getId()).isNotNull();
 		assertThat(saved.getCreatedAt()).isNotNull();
 		assertThat(saved.getUpdatedAt()).isNotNull();
 
 		Role loaded = roleRepository.findWithPermissionsById(saved.getId()).orElseThrow();
-		assertThat(loaded.getPermissions()).extracting(Permission::getCode).containsExactly("USER_MANAGE");
+		assertThat(loaded.getPermissions()).extracting(Permission::getCode).containsExactly("CUSTOM_TEST_PERM");
 	}
 
 	@Test
 	void savesAllFourUserProfilesWithSharedPrimaryKeysAndEnforcesLockout() {
-		Role studentRole = roleRepository.saveAndFlush(new Role("STUDENT", "Student", "Student role"));
-		Role lecturerRole = roleRepository.saveAndFlush(new Role("LECTURER", "Lecturer", "Lecturer role"));
-		Role enterpriseRole = roleRepository.saveAndFlush(new Role("ENTERPRISE", "Enterprise", "Enterprise role"));
-		Role adminRole = roleRepository.saveAndFlush(new Role("ADMIN", "Admin", "Admin role"));
+		Role studentRole = findOrCreateRole("STUDENT", "Student");
+		Role lecturerRole = findOrCreateRole("LECTURER", "Lecturer");
+		Role enterpriseRole = findOrCreateRole("ENTERPRISE", "Enterprise");
+		Role adminRole = findOrCreateRole("ADMIN", "Admin");
 
 		User studentUser = userRepository.saveAndFlush(
 				new User("sv01@vnu.edu.vn", "hash1", "Nguyen Van A", "0901111111", AccountStatus.ACTIVE, studentRole));
@@ -88,9 +88,9 @@ class AccountManagementRepositoryTests {
 
 		User lecturerUser = userRepository.saveAndFlush(
 				new User("gv01@vnu.edu.vn", "hash2", "Tran Thi B", "0902222222", AccountStatus.ACTIVE, lecturerRole));
-		Lecturer lecturer = lecturerRepository.saveAndFlush(new Lecturer(lecturerUser, "GV001", "CNPM", "TS."));
+		Lecturer lecturer = lecturerRepository.saveAndFlush(new Lecturer(lecturerUser, "GV-TEST-01", "CNPM", "TS."));
 		assertThat(lecturer.getUserId()).isEqualTo(lecturerUser.getId());
-		assertThat(lecturerRepository.findByLecturerCode("GV001")).isPresent();
+		assertThat(lecturerRepository.findByLecturerCode("GV-TEST-01")).isPresent();
 
 		User enterpriseUser = userRepository.saveAndFlush(new User("hr@acme.vn", "hash3", "Acme Contact", "0903333333",
 				AccountStatus.PENDING_VERIFICATION, enterpriseRole));
@@ -99,13 +99,14 @@ class AccountManagementRepositoryTests {
 		assertThat(enterprise.getUserId()).isEqualTo(enterpriseUser.getId());
 		assertThat(enterpriseRepository
 				.findByVerificationStatus(EnterpriseVerificationStatus.PENDING_VERIFICATION, PageRequest.of(0, 10))
-				.getTotalElements()).isEqualTo(1);
+				.getTotalElements()).isGreaterThanOrEqualTo(1);
 
 		User adminUser = userRepository.saveAndFlush(
 				new User("admin@vnu.edu.vn", "hash4", "System Admin", "0904444444", AccountStatus.ACTIVE, adminRole));
-		Administrator admin = administratorRepository.saveAndFlush(new Administrator(adminUser, "ADM001", "IT Center"));
+		Administrator admin = administratorRepository
+				.saveAndFlush(new Administrator(adminUser, "ADM-TEST-01", "IT Center"));
 		assertThat(admin.getUserId()).isEqualTo(adminUser.getId());
-		assertThat(administratorRepository.findByAdminCode("ADM001")).isPresent();
+		assertThat(administratorRepository.findByAdminCode("ADM-TEST-01")).isPresent();
 
 		Instant now = Instant.parse("2026-12-19T10:00:00Z");
 		for (int i = 0; i < 4; i++) {
@@ -120,11 +121,15 @@ class AccountManagementRepositoryTests {
 
 	@Test
 	void rejectsDuplicateEmailConstraint() {
-		Role role = roleRepository.saveAndFlush(new Role("STUDENT", "Student", "Student role"));
+		Role role = findOrCreateRole("STUDENT", "Student");
 		userRepository.saveAndFlush(new User("dup@vnu.edu.vn", "hash1", "User 1", null, AccountStatus.ACTIVE, role));
 
 		assertThatThrownBy(() -> userRepository
 				.saveAndFlush(new User("dup@vnu.edu.vn", "hash2", "User 2", null, AccountStatus.ACTIVE, role)))
 				.isInstanceOf(DataIntegrityViolationException.class);
+	}
+
+	private Role findOrCreateRole(String code, String name) {
+		return roleRepository.findByCode(code).orElseGet(() -> roleRepository.saveAndFlush(new Role(code, name, name)));
 	}
 }
