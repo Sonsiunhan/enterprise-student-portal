@@ -88,10 +88,11 @@
             <artifactId>flyway-database-postgresql</artifactId>
         </dependency>
 
-        <!--
-            Các dependency hạ tầng sẽ bật ở các task tiếp theo:
-            - org.springframework.kafka:spring-kafka
-        -->
+        <!-- Asynchronous Messaging / Kafka (SON-07) -->
+        <dependency>
+            <groupId>org.springframework.kafka</groupId>
+            <artifactId>spring-kafka</artifactId>
+        </dependency>
 
         <!-- Testing -->
         <dependency>
