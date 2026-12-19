@@ -11,3 +11,10 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+app:
+  security:
+    jwt:
+      secret: test-only-jwt-secret-key-at-least-32-bytes-long-for-hs256!
+      expiration-ms: 3600000
+      inactivity-timeout-minutes: 60
