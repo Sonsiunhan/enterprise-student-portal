@@ -1,4 +1,4 @@
-package com.ooad.portal.application.filestorage;
+package com.ooad.portal.application.filestorage.dto;
 
 import com.ooad.portal.services.filestorage.FileMetadata;
 import com.ooad.portal.services.filestorage.FilePurpose;

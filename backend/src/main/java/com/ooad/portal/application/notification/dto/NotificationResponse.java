@@ -1,4 +1,4 @@
-package com.ooad.portal.application.notification;
+package com.ooad.portal.application.notification.dto;
 
 import com.ooad.portal.services.notification.NotificationChannel;
 import com.ooad.portal.services.notification.NotificationEventType;

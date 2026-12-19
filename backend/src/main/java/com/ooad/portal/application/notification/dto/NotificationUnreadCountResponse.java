@@ -1,4 +1,4 @@
-package com.ooad.portal.application.notification;
+package com.ooad.portal.application.notification.dto;
 
 /**
  * Immutable response payload carrying the unread notification count for the

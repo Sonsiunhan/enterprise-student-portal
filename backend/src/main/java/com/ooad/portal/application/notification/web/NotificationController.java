@@ -1,5 +1,7 @@
-package com.ooad.portal.application.notification;
+package com.ooad.portal.application.notification.web;
 
+import com.ooad.portal.application.notification.dto.NotificationResponse;
+import com.ooad.portal.application.notification.dto.NotificationUnreadCountResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;
