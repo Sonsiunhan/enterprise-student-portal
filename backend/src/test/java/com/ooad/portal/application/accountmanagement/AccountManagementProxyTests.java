@@ -17,9 +17,12 @@ import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.Permission;
 import com.ooad.portal.domain.accountmanagement.Role;
 import com.ooad.portal.domain.accountmanagement.User;
+import com.ooad.portal.persistence.repository.EnterpriseRepository;
+import com.ooad.portal.persistence.repository.FileMetadataRepository;
 import com.ooad.portal.persistence.repository.PermissionRepository;
 import com.ooad.portal.persistence.repository.RoleRepository;
 import com.ooad.portal.persistence.repository.UserRepository;
+import com.ooad.portal.services.notification.INotificationService;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.Set;
@@ -49,6 +52,15 @@ class AccountManagementProxyTests {
 	private PermissionRepository permissionRepository;
 
 	@Mock
+	private EnterpriseRepository enterpriseRepository;
+
+	@Mock
+	private FileMetadataRepository fileMetadataRepository;
+
+	@Mock
+	private INotificationService notificationService;
+
+	@Mock
 	private PasswordEncoder passwordEncoder;
 
 	private JwtTokenService jwtTokenService;
@@ -60,8 +72,8 @@ class AccountManagementProxyTests {
 		jwtTokenService = new JwtTokenService(
 				new JwtProperties("unit-test-secret-key-at-least-32-bytes-long-for-hs256!", 3600_000L, 60L));
 		revocationStore = new TokenRevocationStore();
-		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, passwordEncoder,
-				jwtTokenService, revocationStore);
+		proxy = new AccountManagementProxy(userRepository, roleRepository, permissionRepository, enterpriseRepository,
+				fileMetadataRepository, notificationService, passwordEncoder, jwtTokenService, revocationStore);
 	}
 
 	@Test
