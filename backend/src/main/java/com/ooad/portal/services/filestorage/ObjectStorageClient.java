@@ -16,4 +16,12 @@ public interface ObjectStorageClient {
 	byte[] getObjectBytes(String objectKey);
 
 	void deleteObject(String objectKey);
+
+	String generatePresignedPutUrl(String objectKey, String contentType, int expirySeconds);
+
+	String generatePresignedGetUrl(String objectKey, String originalFilename, int expirySeconds);
+
+	long statObjectSize(String objectKey);
+
+	byte[] readObjectHeader(String objectKey, int maxBytes);
 }

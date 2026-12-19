@@ -50,6 +50,39 @@ public class InMemoryObjectStorageClient implements ObjectStorageClient {
 		objects.remove(objectKey);
 	}
 
+	@Override
+	public String generatePresignedPutUrl(String objectKey, String contentType, int expirySeconds) {
+		return properties.endpoint() + "/" + properties.bucket() + "/" + objectKey + "?X-Amz-Expires=" + expirySeconds
+				+ "&method=PUT";
+	}
+
+	@Override
+	public String generatePresignedGetUrl(String objectKey, String originalFilename, int expirySeconds) {
+		return properties.endpoint() + "/" + properties.bucket() + "/" + objectKey + "?X-Amz-Expires=" + expirySeconds
+				+ "&method=GET";
+	}
+
+	@Override
+	public long statObjectSize(String objectKey) {
+		byte[] bytes = objects.get(objectKey);
+		if (bytes == null) {
+			throw new BusinessException(ErrorCode.NOT_FOUND, "Tệp chưa được tải lên hệ thống lưu trữ");
+		}
+		return bytes.length;
+	}
+
+	@Override
+	public byte[] readObjectHeader(String objectKey, int maxBytes) {
+		byte[] bytes = objects.get(objectKey);
+		if (bytes == null) {
+			throw new BusinessException(ErrorCode.NOT_FOUND, "Không thể đọc phần đầu tệp trên hệ thống lưu trữ");
+		}
+		int len = Math.min(bytes.length, Math.max(0, maxBytes));
+		byte[] header = new byte[len];
+		System.arraycopy(bytes, 0, header, 0, len);
+		return header;
+	}
+
 	public boolean exists(String objectKey) {
 		return objects.containsKey(objectKey);
 	}

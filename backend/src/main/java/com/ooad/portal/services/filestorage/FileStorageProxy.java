@@ -31,6 +31,9 @@ import org.springframework.web.multipart.MultipartFile;
 public class FileStorageProxy implements IFileStorage {
 
 	private static final Logger log = LoggerFactory.getLogger(FileStorageProxy.class);
+	private static final int PRESIGN_UPLOAD_EXPIRY_SECONDS = 600;
+	private static final int PRESIGN_DOWNLOAD_EXPIRY_SECONDS = 300;
+	private static final int MAGIC_HEADER_READ_BYTES = 16;
 	private static final DateTimeFormatter YEAR_MONTH_FMT = DateTimeFormatter.ofPattern("yyyy/MM")
 			.withZone(ZoneOffset.UTC);
 
@@ -62,9 +65,7 @@ public class FileStorageProxy implements IFileStorage {
 		byte[] content = readBytes(file);
 		String sanitizedName = validationPolicy.validateAndSanitize(file.getOriginalFilename(), file.getContentType(),
 				content, purpose);
-		String contentType = file.getContentType() != null && !file.getContentType().isBlank()
-				? file.getContentType()
-				: "application/octet-stream";
+		String contentType = resolveContentType(file.getContentType());
 
 		String sha256 = computeSha256Hex(content);
 		String objectKey = buildObjectKey(purpose, sanitizedName);
@@ -99,6 +100,93 @@ public class FileStorageProxy implements IFileStorage {
 			throw new BusinessException(ErrorCode.INTERNAL_ERROR, "Tệp không đảm bảo tính toàn vẹn dữ liệu");
 		}
 		return new FileStream(metadata, bytes);
+	}
+
+	/**
+	 * Validates declared metadata and issues a short-lived MinIO presigned PUT URL
+	 * so large files bypass backend JVM memory entirely.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	@Override
+	public PresignedUploadTicket createPresignedUpload(String originalFilename, String contentType, long sizeBytes,
+			FilePurpose purpose) {
+		String sanitizedName = validationPolicy.validateMetadataForPresign(originalFilename, contentType, sizeBytes,
+				purpose);
+		String resolvedContentType = resolveContentType(contentType);
+		String objectKey = buildObjectKey(purpose, sanitizedName);
+		String uploadUrl = objectStorageClient.generatePresignedPutUrl(objectKey, resolvedContentType,
+				PRESIGN_UPLOAD_EXPIRY_SECONDS);
+		return new PresignedUploadTicket(uploadUrl, objectKey, objectStorageClient.getBucketName(), sanitizedName,
+				resolvedContentType, PRESIGN_UPLOAD_EXPIRY_SECONDS);
+	}
+
+	/**
+	 * Finalizes a direct-to-MinIO upload by checking real object size via
+	 * {@code statObject}, verifying magic bytes via a 16-byte Range read, and
+	 * persisting {@link FileMetadata}. Deletes the object immediately if any check
+	 * or database write fails.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	@Override
+	@Transactional
+	public FileMetadata confirmPresignedUpload(String objectKey, String originalFilename, String contentType,
+			String sha256Hash, FilePurpose purpose, Long uploaderUserId) {
+		if (objectKey == null || objectKey.isBlank()) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Thiếu mã đối tượng objectKey");
+		}
+		String expectedPrefix = purposePrefix(purpose) + "/";
+		if (!objectKey.startsWith(expectedPrefix)) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Mã đối tượng không khớp mục đích tải tệp");
+		}
+
+		String normalizedSha256 = validationPolicy.validateAndNormalizeSha256(sha256Hash);
+		long actualSize = objectStorageClient.statObjectSize(objectKey);
+
+		String sanitizedName;
+		try {
+			sanitizedName = validationPolicy.validateMetadataForPresign(originalFilename, contentType, actualSize,
+					purpose);
+			byte[] headerBytes = objectStorageClient.readObjectHeader(objectKey, MAGIC_HEADER_READ_BYTES);
+			validationPolicy.validateMagicBytesHeader(sanitizedName, headerBytes);
+		} catch (BusinessException ex) {
+			log.warn("Uploaded object '{}' failed post-upload validation ({}); deleting from storage", objectKey,
+					ex.getMessage());
+			objectStorageClient.deleteObject(objectKey);
+			throw ex;
+		}
+
+		String resolvedContentType = resolveContentType(contentType);
+		User uploader = uploaderUserId != null ? userRepository.findById(uploaderUserId).orElse(null) : null;
+		try {
+			FileMetadata metadata = new FileMetadata(objectKey, objectStorageClient.getBucketName(), sanitizedName,
+					resolvedContentType, actualSize, normalizedSha256, purpose, uploader);
+			return fileMetadataRepository.saveAndFlush(metadata);
+		} catch (RuntimeException ex) {
+			log.error("Database metadata persistence failed for '{}'; executing compensating storage delete", objectKey,
+					ex);
+			objectStorageClient.deleteObject(objectKey);
+			throw ex;
+		}
+	}
+
+	/**
+	 * Issues a short-lived MinIO presigned GET URL so clients download directly
+	 * from object storage without consuming backend memory.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	@Override
+	@Transactional(readOnly = true)
+	public PresignedDownloadTicket createPresignedDownload(Long fileId) {
+		FileMetadata metadata = fileMetadataRepository.findById(fileId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy tệp yêu cầu"));
+		String downloadUrl = objectStorageClient.generatePresignedGetUrl(metadata.getObjectKey(),
+				metadata.getOriginalFilename(), PRESIGN_DOWNLOAD_EXPIRY_SECONDS);
+		return new PresignedDownloadTicket(downloadUrl, metadata.getId(), metadata.getOriginalFilename(),
+				metadata.getContentType(), metadata.getSizeBytes(), metadata.getSha256Hash(),
+				PRESIGN_DOWNLOAD_EXPIRY_SECONDS);
 	}
 
 	/**
@@ -146,8 +234,19 @@ public class FileStorageProxy implements IFileStorage {
 		}
 	}
 
+	private String resolveContentType(String contentType) {
+		return contentType != null && !contentType.isBlank() ? contentType : "application/octet-stream";
+	}
+
+	private String purposePrefix(FilePurpose purpose) {
+		if (purpose == null) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Mục đích tải tệp không hợp lệ");
+		}
+		return purpose.name().toLowerCase(Locale.ROOT).replace('_', '-');
+	}
+
 	private String buildObjectKey(FilePurpose purpose, String sanitizedName) {
-		String prefix = purpose.name().toLowerCase(Locale.ROOT).replace('_', '-');
+		String prefix = purposePrefix(purpose);
 		String dateSegment = YEAR_MONTH_FMT.format(Instant.now());
 		return prefix + "/" + dateSegment + "/" + UUID.randomUUID() + "_" + sanitizedName;
 	}

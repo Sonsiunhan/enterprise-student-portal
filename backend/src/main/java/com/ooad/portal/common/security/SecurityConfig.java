@@ -63,8 +63,10 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/api/v1/health", "/actuator/health", "/api/v1/auth/login",
 								"/api/v1/enterprises/register")
-						.permitAll().requestMatchers(HttpMethod.POST, "/api/v1/files/upload").permitAll().anyRequest()
-						.authenticated())
+						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/v1/files/upload", "/api/v1/files/presign-upload",
+								"/api/v1/files/confirm-upload")
+						.permitAll().anyRequest().authenticated())
 				.exceptionHandling(ex -> ex
 						.authenticationEntryPoint((req, res, authEx) -> writeErrorResponse(res, ErrorCode.UNAUTHORIZED))
 						.accessDeniedHandler((req, res, deniedEx) -> writeErrorResponse(res, ErrorCode.FORBIDDEN)))

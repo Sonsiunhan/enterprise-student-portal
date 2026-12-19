@@ -43,7 +43,23 @@ public class FileValidationPolicy {
 		if (content == null || content.length == 0) {
 			throw new BusinessException(ErrorCode.BAD_REQUEST, "Tệp tải lên không được để trống");
 		}
-		if (content.length > MAX_FILE_SIZE_BYTES) {
+		String sanitizedName = validateMetadataForPresign(originalFilename, contentType, content.length, purpose);
+		validateMagicBytesHeader(sanitizedName, content);
+		return sanitizedName;
+	}
+
+	/**
+	 * Validates declared file metadata before issuing a presigned upload URL (zero
+	 * file bytes loaded into JVM memory).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	public String validateMetadataForPresign(String originalFilename, String contentType, long sizeBytes,
+			FilePurpose purpose) {
+		if (sizeBytes <= 0) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Tệp tải lên không được để trống");
+		}
+		if (sizeBytes > MAX_FILE_SIZE_BYTES) {
 			throw new BusinessException(ErrorCode.PAYLOAD_TOO_LARGE);
 		}
 		if (purpose == null) {
@@ -66,13 +82,28 @@ public class FileValidationPolicy {
 				throw new BusinessException(ErrorCode.BAD_REQUEST, "Kiểu nội dung MIME của tệp không hợp lệ");
 			}
 		}
+		return sanitizedName;
+	}
 
-		if (!matchesMagicBytes(ext, content)) {
+	/**
+	 * Validates magic-byte signature using only the leading header bytes fetched
+	 * via an object-storage Range request.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	public void validateMagicBytesHeader(String sanitizedFilename, byte[] headerBytes) {
+		String ext = extractExtension(sanitizedFilename);
+		if (headerBytes == null || !matchesMagicBytes(ext, headerBytes)) {
 			throw new BusinessException(ErrorCode.BAD_REQUEST,
 					"Nội dung tệp không khớp với phần mở rộng '." + ext + "'");
 		}
+	}
 
-		return sanitizedName;
+	public String validateAndNormalizeSha256(String sha256Hash) {
+		if (sha256Hash == null || !sha256Hash.trim().matches("^[0-9a-fA-F]{64}$")) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Mã băm SHA-256 phải gồm đúng 64 ký tự thập lục phân");
+		}
+		return sha256Hash.trim().toLowerCase(Locale.ROOT);
 	}
 
 	private String sanitizeFilename(String originalFilename) {
