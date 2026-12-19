@@ -1,4 +1,6 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
+
+import com.ooad.portal.services.notification.NotificationEvent;
 
 /**
  * Outbound email dispatch gateway invoked by {@link NotificationConsumer}.

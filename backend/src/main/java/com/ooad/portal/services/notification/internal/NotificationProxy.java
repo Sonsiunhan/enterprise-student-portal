@@ -1,8 +1,11 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.services.notification.INotificationService;
+import com.ooad.portal.services.notification.NotificationCommand;
+import com.ooad.portal.services.notification.NotificationRecord;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

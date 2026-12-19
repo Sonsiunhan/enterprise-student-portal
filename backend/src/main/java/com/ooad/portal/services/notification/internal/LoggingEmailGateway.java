@@ -1,5 +1,6 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
+import com.ooad.portal.services.notification.NotificationEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;

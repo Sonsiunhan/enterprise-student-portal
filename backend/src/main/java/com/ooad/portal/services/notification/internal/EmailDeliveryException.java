@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 /**
  * Exception raised by {@link EmailGateway} distinguishing retryable transient

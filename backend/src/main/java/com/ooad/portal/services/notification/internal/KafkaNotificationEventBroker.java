@@ -1,7 +1,8 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ooad.portal.services.notification.NotificationEvent;
 import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

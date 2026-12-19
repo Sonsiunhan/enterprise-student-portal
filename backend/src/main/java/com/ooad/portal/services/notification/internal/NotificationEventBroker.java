@@ -1,4 +1,6 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
+
+import com.ooad.portal.services.notification.NotificationEvent;
 
 /**
  * Transport abstraction for publishing notification events to the primary topic

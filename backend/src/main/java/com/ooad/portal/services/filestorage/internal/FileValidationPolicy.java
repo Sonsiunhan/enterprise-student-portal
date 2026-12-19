@@ -1,7 +1,8 @@
-package com.ooad.portal.services.filestorage;
+package com.ooad.portal.services.filestorage.internal;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
+import com.ooad.portal.services.filestorage.FilePurpose;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;

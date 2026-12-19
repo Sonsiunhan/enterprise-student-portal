@@ -1,5 +1,6 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
+import com.ooad.portal.services.notification.NotificationEvent;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;

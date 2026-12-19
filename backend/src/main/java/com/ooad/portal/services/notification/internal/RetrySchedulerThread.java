@@ -1,6 +1,9 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.services.notification.NotificationEvent;
+import com.ooad.portal.services.notification.NotificationRecord;
+import com.ooad.portal.services.notification.NotificationStatus;
 import java.time.Instant;
 import java.util.List;
 import org.springframework.scheduling.annotation.Scheduled;

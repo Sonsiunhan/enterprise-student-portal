@@ -1,4 +1,4 @@
-package com.ooad.portal.services.filestorage;
+package com.ooad.portal.services.filestorage.internal;
 
 /**
  * Storage adapter boundary decoupling {@link FileStorageProxy} from the

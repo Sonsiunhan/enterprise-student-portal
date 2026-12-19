@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,6 +12,10 @@ import static org.mockito.Mockito.when;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.services.notification.NotificationChannel;
+import com.ooad.portal.services.notification.NotificationEventType;
+import com.ooad.portal.services.notification.NotificationRecord;
+import com.ooad.portal.services.notification.NotificationStatus;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

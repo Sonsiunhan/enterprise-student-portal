@@ -1,4 +1,4 @@
-package com.ooad.portal.services.filestorage;
+package com.ooad.portal.services.filestorage.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,6 +9,8 @@ import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
 import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
+import com.ooad.portal.services.filestorage.FileMetadata;
+import com.ooad.portal.services.filestorage.FilePurpose;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;

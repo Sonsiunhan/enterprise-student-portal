@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

@@ -1,10 +1,16 @@
-package com.ooad.portal.services.filestorage;
+package com.ooad.portal.services.filestorage.internal;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.User;
 import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
 import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
+import com.ooad.portal.services.filestorage.FileMetadata;
+import com.ooad.portal.services.filestorage.FilePurpose;
+import com.ooad.portal.services.filestorage.FileStream;
+import com.ooad.portal.services.filestorage.IFileStorage;
+import com.ooad.portal.services.filestorage.PresignedDownloadTicket;
+import com.ooad.portal.services.filestorage.PresignedUploadTicket;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

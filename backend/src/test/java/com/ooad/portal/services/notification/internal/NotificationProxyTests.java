@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,6 +10,11 @@ import static org.mockito.Mockito.when;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.services.notification.NotificationChannel;
+import com.ooad.portal.services.notification.NotificationCommand;
+import com.ooad.portal.services.notification.NotificationEventType;
+import com.ooad.portal.services.notification.NotificationRecord;
+import com.ooad.portal.services.notification.NotificationStatus;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

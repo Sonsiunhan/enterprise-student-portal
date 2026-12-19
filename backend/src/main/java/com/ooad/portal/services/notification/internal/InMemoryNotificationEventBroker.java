@@ -1,5 +1,6 @@
-package com.ooad.portal.services.notification;
+package com.ooad.portal.services.notification.internal;
 
+import com.ooad.portal.services.notification.NotificationEvent;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
