@@ -54,6 +54,15 @@ npm run dev
 ```
 Mở trình duyệt tại: `http://localhost:3000`
 
+### Chạy trọn bộ Full-stack Demo (5 services qua Docker Compose)
+```bash
+cp .env.example .env
+docker compose --profile fullstack up -d --build
+./scripts/smoke-e2e.sh
+```
+- Lệnh `docker compose up -d` vẫn giữ nguyên 3 service hạ tầng cho dev chạy IDE cục bộ.
+- Lệnh `docker compose --profile fullstack down` dùng để tắt toàn bộ 5 container sau khi demo.
+
 ### Kiểm tra nhanh trước khi tạo Pull Request
 - **Frontend:** `cd frontend && npm run format && npm run lint && npm run typecheck && npm run test && npm run build`
 - **Backend:** `cd backend && mvn -B spotless:apply verify`
