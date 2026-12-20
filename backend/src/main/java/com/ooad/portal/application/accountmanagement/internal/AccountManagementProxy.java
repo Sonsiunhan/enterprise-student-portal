@@ -2,6 +2,7 @@ package com.ooad.portal.application.accountmanagement.internal;
 
 import com.ooad.portal.application.accountmanagement.IAccountAdministration;
 import com.ooad.portal.application.accountmanagement.IAuthentication;
+import com.ooad.portal.application.accountmanagement.IProfileManagement;
 import com.ooad.portal.application.accountmanagement.dto.AdminAccountResponse;
 import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountRequest;
 import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountStatusRequest;
@@ -26,15 +27,16 @@ import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
- * {@link IAuthentication} and {@link IAccountAdministration} for
- * {@code Application.AccountManagement} ([7] §2.1, [8] §2.3.1). Delegates each
- * responsibility to a dedicated internal service so external modules can only
- * interact via the public subsystem interfaces.
+ * {@link IAuthentication}, {@link IProfileManagement}, and
+ * {@link IAccountAdministration} for {@code Application.AccountManagement} ([7]
+ * §2.1, [8] §2.3.1). Delegates each responsibility to a dedicated internal
+ * service so external modules can only interact via the public subsystem
+ * interfaces.
  *
  * @author @Sonsiunhan
  */
 @Service
-class AccountManagementProxy implements IAuthentication, IAccountAdministration {
+class AccountManagementProxy implements IAuthentication, IProfileManagement, IAccountAdministration {
 
 	private final AuthenticationService authenticationService;
 	private final RbacManagementService rbacManagementService;

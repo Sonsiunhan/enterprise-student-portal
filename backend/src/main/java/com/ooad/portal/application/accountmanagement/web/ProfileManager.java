@@ -1,7 +1,7 @@
 package com.ooad.portal.application.accountmanagement.web;
 
-import com.ooad.portal.application.accountmanagement.IAccountAdministration;
 import com.ooad.portal.application.accountmanagement.IAuthentication;
+import com.ooad.portal.application.accountmanagement.IProfileManagement;
 import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
 import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
 import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
@@ -26,11 +26,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/profile")
 public class ProfileManager {
 
-	private final IAccountAdministration accountAdministration;
+	private final IProfileManagement profileManagement;
 	private final IAuthentication authentication;
 
-	public ProfileManager(IAccountAdministration accountAdministration, IAuthentication authentication) {
-		this.accountAdministration = accountAdministration;
+	public ProfileManager(IProfileManagement profileManagement, IAuthentication authentication) {
+		this.profileManagement = profileManagement;
 		this.authentication = authentication;
 	}
 
@@ -38,7 +38,7 @@ public class ProfileManager {
 	@PreAuthorize("hasAuthority('PROFILE_MANAGE')")
 	public ApiResponse<UserProfileResponse> getMyProfile(@AuthenticationPrincipal PortalUserPrincipal principal) {
 		return ApiResponse.ok("Lấy thông tin hồ sơ cá nhân thành công",
-				accountAdministration.getProfile(principal.userId()));
+				profileManagement.getProfile(principal.userId()));
 	}
 
 	@PutMapping("/me")
@@ -46,7 +46,7 @@ public class ProfileManager {
 	public ApiResponse<UserProfileResponse> updateMyProfile(@AuthenticationPrincipal PortalUserPrincipal principal,
 			@Valid @RequestBody UpdateProfileRequest request) {
 		return ApiResponse.ok("Cập nhật hồ sơ cá nhân thành công",
-				accountAdministration.updateProfile(principal.userId(), request));
+				profileManagement.updateProfile(principal.userId(), request));
 	}
 
 	@PutMapping("/password")
