@@ -1,8 +1,11 @@
 package com.ooad.portal.application.requirementcatalog.internal;
 
 import com.ooad.portal.application.requirementcatalog.IRequirementCatalog;
+import com.ooad.portal.application.requirementcatalog.IRequirementQuery;
 import com.ooad.portal.application.requirementcatalog.dto.CreateRequirementRequest;
 import com.ooad.portal.application.requirementcatalog.dto.EnterpriseRequirementResponse;
+import com.ooad.portal.application.requirementcatalog.dto.PublicRequirementDetailResponse;
+import com.ooad.portal.application.requirementcatalog.dto.PublicRequirementSummaryResponse;
 import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementRequest;
 import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementStatusRequest;
 import com.ooad.portal.common.dto.PageResponse;
@@ -12,18 +15,21 @@ import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
- * {@link IRequirementCatalog} for {@code Application.RequirementCatalog} ([7]
- * §2.2, UC09).
+ * {@link IRequirementCatalog} and {@link IRequirementQuery} for
+ * {@code Application.RequirementCatalog} ([7] §2.2, UC09, UC11).
  *
  * @author Hieu
  */
 @Service
-class RequirementCatalogProxy implements IRequirementCatalog {
+class RequirementCatalogProxy implements IRequirementCatalog, IRequirementQuery {
 
 	private final EnterpriseRequirementService enterpriseRequirementService;
+	private final RequirementQueryService requirementQueryService;
 
-	RequirementCatalogProxy(EnterpriseRequirementService enterpriseRequirementService) {
+	RequirementCatalogProxy(EnterpriseRequirementService enterpriseRequirementService,
+			RequirementQueryService requirementQueryService) {
 		this.enterpriseRequirementService = enterpriseRequirementService;
+		this.requirementQueryService = requirementQueryService;
 	}
 
 	@Override
@@ -57,5 +63,17 @@ class RequirementCatalogProxy implements IRequirementCatalog {
 	@Override
 	public void deleteRequirement(Long enterpriseUserId, Long requirementId) {
 		enterpriseRequirementService.deleteRequirement(enterpriseUserId, requirementId);
+	}
+
+	@Override
+	public PageResponse<PublicRequirementSummaryResponse> searchPublishedRequirements(String keyword, String domainTag,
+			Long enterpriseId, String enterpriseName, boolean openOnly, Long currentUserId, Pageable pageable) {
+		return requirementQueryService.searchPublishedRequirements(keyword, domainTag, enterpriseId, enterpriseName,
+				openOnly, currentUserId, pageable);
+	}
+
+	@Override
+	public PublicRequirementDetailResponse getRequirementDetails(Long requirementId, Long currentUserId) {
+		return requirementQueryService.getRequirementDetails(requirementId, currentUserId);
 	}
 }
