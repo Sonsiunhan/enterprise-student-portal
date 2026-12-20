@@ -51,4 +51,17 @@ public interface RequirementRepository extends JpaRepository<Requirement, Long> 
 			@Param("keyword") String keyword, @Param("domainTag") String domainTag,
 			@Param("enterpriseId") Long enterpriseId, @Param("enterpriseName") String enterpriseName,
 			@Param("minDeadline") Instant minDeadline, Pageable pageable);
+
+	@EntityGraph(attributePaths = {"enterprise"})
+	@Query("""
+			SELECT r FROM Requirement r
+			WHERE r.enterprise.userId = :enterpriseId
+			  AND (:status IS NULL OR r.status = :status)
+			  AND (:keyword IS NULL OR :keyword = ''
+			       OR LOWER(r.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
+			       OR LOWER(COALESCE(r.domainTag, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
+			ORDER BY r.createdAt DESC, r.id DESC
+			""")
+	Page<Requirement> searchEnterpriseRequirements(@Param("enterpriseId") Long enterpriseId,
+			@Param("status") RequirementStatus status, @Param("keyword") String keyword, Pageable pageable);
 }

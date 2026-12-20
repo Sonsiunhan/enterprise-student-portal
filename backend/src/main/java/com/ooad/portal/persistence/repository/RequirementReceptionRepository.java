@@ -17,10 +17,15 @@ public interface RequirementReceptionRepository extends JpaRepository<Requiremen
 
 	boolean existsByRequirementId(Long requirementId);
 
+	long countByRequirementId(Long requirementId);
+
 	Optional<RequirementReception> findByRequirementIdAndLecturerUserId(Long requirementId, Long lecturerId);
 
 	List<RequirementReception> findByLecturerUserId(Long lecturerId);
 
 	@EntityGraph(attributePaths = {"requirement", "requirement.enterprise"})
 	List<RequirementReception> findWithRequirementByLecturerUserIdOrderByReceivedAtDesc(Long lecturerId);
+
+	@EntityGraph(attributePaths = {"lecturer", "lecturer.user"})
+	List<RequirementReception> findWithLecturerByRequirementId(Long requirementId);
 }
