@@ -1,14 +1,14 @@
 package com.ooad.portal.application.accountmanagement;
 
-import com.ooad.portal.application.accountmanagement.dto.AdminAccountResponse;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountRequest;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountStatusRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
-import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
-import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
-import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountStatusRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseRegisterRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AdminAccountResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.EnterpriseProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.PermissionResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.RoleWithPermissionsResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;

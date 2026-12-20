@@ -1,9 +1,9 @@
 package com.ooad.portal.application.accountmanagement.web;
 
 import com.ooad.portal.application.accountmanagement.IAccountAdministration;
-import com.ooad.portal.application.accountmanagement.dto.AdminAccountResponse;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountRequest;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountStatusRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountStatusRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AdminAccountResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;

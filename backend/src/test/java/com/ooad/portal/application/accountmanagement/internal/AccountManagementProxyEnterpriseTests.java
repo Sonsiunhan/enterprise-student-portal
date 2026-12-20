@@ -8,9 +8,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseRegisterRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.EnterpriseProfileResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;

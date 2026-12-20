@@ -7,9 +7,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
-import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
-import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.request.ChangePasswordRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateProfileRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.UserProfileResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.common.security.JwtProperties;

@@ -7,9 +7,9 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
-import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
-import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.PermissionResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.RoleWithPermissionsResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.Permission;

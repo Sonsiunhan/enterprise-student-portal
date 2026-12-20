@@ -1,4 +1,4 @@
-package com.ooad.portal.application.accountmanagement.dto;
+package com.ooad.portal.application.accountmanagement.dto.response;
 
 /**
  * Immutable authentication response containing a Bearer JWT and user profile

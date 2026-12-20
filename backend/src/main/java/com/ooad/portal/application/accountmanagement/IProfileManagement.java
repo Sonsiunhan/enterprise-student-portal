@@ -1,7 +1,7 @@
 package com.ooad.portal.application.accountmanagement;
 
-import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
-import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateProfileRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.UserProfileResponse;
 
 /**
  * Subsystem contract for self-service user profile retrieval and updates

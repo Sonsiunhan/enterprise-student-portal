@@ -2,9 +2,9 @@ package com.ooad.portal.application.accountmanagement.web;
 
 import com.ooad.portal.application.accountmanagement.IAuthentication;
 import com.ooad.portal.application.accountmanagement.IProfileManagement;
-import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
-import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
-import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.request.ChangePasswordRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateProfileRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.UserProfileResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;
 import jakarta.validation.Valid;

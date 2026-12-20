@@ -1,9 +1,9 @@
 package com.ooad.portal.application.accountmanagement.internal;
 
-import com.ooad.portal.application.accountmanagement.dto.AuthResult;
-import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
-import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
-import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.ChangePasswordRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthResult;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthenticatedUserResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.common.security.JwtTokenService;

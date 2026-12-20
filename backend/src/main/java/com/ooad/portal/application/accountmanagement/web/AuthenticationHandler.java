@@ -1,9 +1,9 @@
 package com.ooad.portal.application.accountmanagement.web;
 
 import com.ooad.portal.application.accountmanagement.IAuthentication;
-import com.ooad.portal.application.accountmanagement.dto.AuthResult;
-import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
-import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthResult;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthenticatedUserResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;
 import jakarta.validation.Valid;

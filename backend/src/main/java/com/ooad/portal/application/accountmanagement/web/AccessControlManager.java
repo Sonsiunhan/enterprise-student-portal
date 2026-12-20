@@ -1,9 +1,9 @@
 package com.ooad.portal.application.accountmanagement.web;
 
 import com.ooad.portal.application.accountmanagement.IAccountAdministration;
-import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
-import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
-import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.PermissionResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.RoleWithPermissionsResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import jakarta.validation.Valid;
 import java.util.List;
