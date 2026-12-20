@@ -8,7 +8,9 @@ import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterReque
 import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
 import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
 import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
+import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
 import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
@@ -59,6 +61,22 @@ public interface IAccountAdministration {
 	 */
 	EnterpriseProfileResponse verifyEnterprise(Long enterpriseUserId, EnterpriseVerificationRequest request,
 			Long adminUserId);
+
+	/**
+	 * Retrieves the full role-aware profile of the specified user without exposing
+	 * password hashes (UC03).
+	 *
+	 * @author Hieu
+	 */
+	UserProfileResponse getProfile(Long userId);
+
+	/**
+	 * Updates personal contact details and role-allowed profile fields for the
+	 * specified user (UC03).
+	 *
+	 * @author Hieu
+	 */
+	UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request);
 
 	/**
 	 * Searches user accounts by keyword (name/email), role code, and status with
