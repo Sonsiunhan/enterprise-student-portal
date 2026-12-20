@@ -2,21 +2,22 @@ package com.ooad.portal.application.accountmanagement.internal;
 
 import com.ooad.portal.application.accountmanagement.IAccountAdministration;
 import com.ooad.portal.application.accountmanagement.IAuthentication;
-import com.ooad.portal.application.accountmanagement.dto.AdminAccountResponse;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountRequest;
-import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountStatusRequest;
-import com.ooad.portal.application.accountmanagement.dto.AuthResult;
-import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
-import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
-import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
-import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
-import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
-import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
-import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
-import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
+import com.ooad.portal.application.accountmanagement.IProfileManagement;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.AdminUpdateAccountStatusRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.ChangePasswordRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseRegisterRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateProfileRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AdminAccountResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthResult;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthenticatedUserResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.EnterpriseProfileResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.PermissionResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.RoleWithPermissionsResponse;
+import com.ooad.portal.application.accountmanagement.dto.response.UserProfileResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
@@ -26,15 +27,16 @@ import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
- * {@link IAuthentication} and {@link IAccountAdministration} for
- * {@code Application.AccountManagement} ([7] §2.1, [8] §2.3.1). Delegates each
- * responsibility to a dedicated internal service so external modules can only
- * interact via the public subsystem interfaces.
+ * {@link IAuthentication}, {@link IProfileManagement}, and
+ * {@link IAccountAdministration} for {@code Application.AccountManagement} ([7]
+ * §2.1, [8] §2.3.1). Delegates each responsibility to a dedicated internal
+ * service so external modules can only interact via the public subsystem
+ * interfaces.
  *
  * @author @Sonsiunhan
  */
 @Service
-class AccountManagementProxy implements IAuthentication, IAccountAdministration {
+class AccountManagementProxy implements IAuthentication, IProfileManagement, IAccountAdministration {
 
 	private final AuthenticationService authenticationService;
 	private final RbacManagementService rbacManagementService;

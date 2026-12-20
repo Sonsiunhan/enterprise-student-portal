@@ -1,4 +1,4 @@
-package com.ooad.portal.application.accountmanagement.dto;
+package com.ooad.portal.application.accountmanagement.dto.response;
 
 import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.Administrator;

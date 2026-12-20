@@ -1,8 +1,8 @@
 package com.ooad.portal.application.accountmanagement.internal;
 
-import com.ooad.portal.application.accountmanagement.IAccountAdministration;
-import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
-import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
+import com.ooad.portal.application.accountmanagement.IProfileManagement;
+import com.ooad.portal.application.accountmanagement.dto.request.UpdateProfileRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.UserProfileResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.Administrator;
@@ -21,7 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Package-private internal service handling self-service profile retrieval and
  * role-scoped profile updates (UC03). External callers MUST go through
- * {@link IAccountAdministration}.
+ * {@link IProfileManagement}.
  *
  * @author Hieu
  */

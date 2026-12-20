@@ -1,8 +1,8 @@
 package com.ooad.portal.application.accountmanagement.internal;
 
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
-import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseRegisterRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.EnterpriseVerificationRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.EnterpriseProfileResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;

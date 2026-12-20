@@ -6,8 +6,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.accountmanagement.dto.AuthResult;
-import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.request.LoginRequest;
+import com.ooad.portal.application.accountmanagement.dto.response.AuthResult;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.common.security.JwtProperties;

@@ -1,4 +1,4 @@
-package com.ooad.portal.application.accountmanagement.dto;
+package com.ooad.portal.application.accountmanagement.dto.request;
 
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
 import jakarta.validation.constraints.NotNull;
