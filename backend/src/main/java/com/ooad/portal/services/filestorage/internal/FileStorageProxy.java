@@ -11,6 +11,7 @@ import com.ooad.portal.services.filestorage.FileStream;
 import com.ooad.portal.services.filestorage.IFileStorage;
 import com.ooad.portal.services.filestorage.PresignedDownloadTicket;
 import com.ooad.portal.services.filestorage.PresignedUploadTicket;
+import com.ooad.portal.services.filestorage.internal.storage.ObjectStorageClient;
 import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;

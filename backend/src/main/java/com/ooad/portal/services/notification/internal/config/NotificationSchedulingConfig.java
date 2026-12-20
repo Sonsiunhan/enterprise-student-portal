@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification.internal;
+package com.ooad.portal.services.notification.internal.config;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Configuration;

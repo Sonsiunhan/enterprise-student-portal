@@ -11,6 +11,8 @@ import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
 import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
 import com.ooad.portal.services.filestorage.FileMetadata;
 import com.ooad.portal.services.filestorage.FilePurpose;
+import com.ooad.portal.services.filestorage.internal.storage.InMemoryObjectStorageClient;
+import com.ooad.portal.services.filestorage.internal.storage.MinioProperties;
 import java.nio.charset.StandardCharsets;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;

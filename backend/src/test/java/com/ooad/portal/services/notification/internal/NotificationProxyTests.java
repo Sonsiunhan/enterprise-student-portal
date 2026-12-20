@@ -15,6 +15,7 @@ import com.ooad.portal.services.notification.NotificationCommand;
 import com.ooad.portal.services.notification.NotificationEventType;
 import com.ooad.portal.services.notification.NotificationRecord;
 import com.ooad.portal.services.notification.NotificationStatus;
+import com.ooad.portal.services.notification.internal.broker.InMemoryNotificationEventBroker;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

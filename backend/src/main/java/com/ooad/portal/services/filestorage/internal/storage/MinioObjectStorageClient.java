@@ -1,4 +1,4 @@
-package com.ooad.portal.services.filestorage.internal;
+package com.ooad.portal.services.filestorage.internal.storage;
 
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;

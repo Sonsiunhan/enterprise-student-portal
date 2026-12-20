@@ -1,4 +1,4 @@
-package com.ooad.portal.services.notification.internal;
+package com.ooad.portal.services.notification.internal.broker;
 
 import com.ooad.portal.services.notification.NotificationEvent;
 

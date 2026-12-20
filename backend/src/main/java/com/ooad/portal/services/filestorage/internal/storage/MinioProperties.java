@@ -1,4 +1,4 @@
-package com.ooad.portal.services.filestorage.internal;
+package com.ooad.portal.services.filestorage.internal.storage;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
