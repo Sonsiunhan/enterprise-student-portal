@@ -3,22 +3,32 @@ package com.ooad.portal.persistence.repository.requirementmanagement;
 import com.ooad.portal.domain.requirementmanagement.Requirement;
 import com.ooad.portal.domain.requirementmanagement.RequirementStatus;
 import jakarta.persistence.LockModeType;
+import jakarta.persistence.criteria.Predicate;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
- * Persistence repository for {@link Requirement} records.
+ * Persistence repository for {@link Requirement} records. Uses dynamic
+ * {@link Specification} queries for multi-criteria filtering to remain strictly
+ * compatible with PostgreSQL parameter type inference.
  *
  * @author @Sonsiunhan
  */
-public interface RequirementRepository extends JpaRepository<Requirement, Long> {
+public interface RequirementRepository extends JpaRepository<Requirement, Long>, JpaSpecificationExecutor<Requirement> {
 
 	Page<Requirement> findByEnterpriseUserId(Long enterpriseId, Pageable pageable);
 
@@ -31,37 +41,73 @@ public interface RequirementRepository extends JpaRepository<Requirement, Long> 
 	@Query("SELECT r FROM Requirement r JOIN FETCH r.enterprise WHERE r.id = :id")
 	Optional<Requirement> findByIdForUpdate(@Param("id") Long id);
 
+	@Override
 	@EntityGraph(attributePaths = {"enterprise"})
-	@Query("""
-			SELECT r FROM Requirement r
-			WHERE r.status = :status
-			  AND (:domainTag IS NULL OR :domainTag = '' OR LOWER(COALESCE(r.domainTag, '')) = LOWER(:domainTag))
-			  AND (:enterpriseId IS NULL OR r.enterprise.userId = :enterpriseId)
-			  AND (:enterpriseName IS NULL OR :enterpriseName = ''
-			       OR LOWER(r.enterprise.companyName) LIKE LOWER(CONCAT('%', :enterpriseName, '%')))
-			  AND (:minDeadline IS NULL OR r.registrationDeadline IS NULL OR r.registrationDeadline >= :minDeadline)
-			  AND (:keyword IS NULL OR :keyword = ''
-			       OR LOWER(r.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-			       OR LOWER(r.description) LIKE LOWER(CONCAT('%', :keyword, '%'))
-			       OR LOWER(COALESCE(r.objective, '')) LIKE LOWER(CONCAT('%', :keyword, '%'))
-			       OR LOWER(COALESCE(r.techStack, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
-			ORDER BY r.createdAt DESC, r.id DESC
-			""")
-	Page<Requirement> searchPublicRequirements(@Param("status") RequirementStatus status,
-			@Param("keyword") String keyword, @Param("domainTag") String domainTag,
-			@Param("enterpriseId") Long enterpriseId, @Param("enterpriseName") String enterpriseName,
-			@Param("minDeadline") Instant minDeadline, Pageable pageable);
+	Page<Requirement> findAll(Specification<Requirement> spec, Pageable pageable);
 
-	@EntityGraph(attributePaths = {"enterprise"})
-	@Query("""
-			SELECT r FROM Requirement r
-			WHERE r.enterprise.userId = :enterpriseId
-			  AND (:status IS NULL OR r.status = :status)
-			  AND (:keyword IS NULL OR :keyword = ''
-			       OR LOWER(r.title) LIKE LOWER(CONCAT('%', :keyword, '%'))
-			       OR LOWER(COALESCE(r.domainTag, '')) LIKE LOWER(CONCAT('%', :keyword, '%')))
-			ORDER BY r.createdAt DESC, r.id DESC
-			""")
-	Page<Requirement> searchEnterpriseRequirements(@Param("enterpriseId") Long enterpriseId,
-			@Param("status") RequirementStatus status, @Param("keyword") String keyword, Pageable pageable);
+	/**
+	 * Searches published requirements dynamically across optional filters without
+	 * binding null parameters in PostgreSQL functions.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	default Page<Requirement> searchPublicRequirements(RequirementStatus status, String keyword, String domainTag,
+			Long enterpriseId, String enterpriseName, Instant minDeadline, Pageable pageable) {
+		Specification<Requirement> spec = (root, query, cb) -> {
+			List<Predicate> predicates = new ArrayList<>();
+			predicates.add(cb.equal(root.get("status"), status));
+			if (domainTag != null && !domainTag.isBlank()) {
+				predicates.add(cb.equal(cb.lower(cb.coalesce(root.get("domainTag"), "")),
+						domainTag.trim().toLowerCase(Locale.ROOT)));
+			}
+			if (enterpriseId != null) {
+				predicates.add(cb.equal(root.get("enterprise").get("userId"), enterpriseId));
+			}
+			if (enterpriseName != null && !enterpriseName.isBlank()) {
+				String pattern = "%" + enterpriseName.trim().toLowerCase(Locale.ROOT) + "%";
+				predicates.add(cb.like(cb.lower(root.get("enterprise").get("companyName")), pattern));
+			}
+			if (minDeadline != null) {
+				predicates.add(cb.or(cb.isNull(root.get("registrationDeadline")),
+						cb.greaterThanOrEqualTo(root.get("registrationDeadline"), minDeadline)));
+			}
+			if (keyword != null && !keyword.isBlank()) {
+				String pattern = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";
+				predicates.add(cb.or(cb.like(cb.lower(root.get("title")), pattern),
+						cb.like(cb.lower(root.get("description")), pattern),
+						cb.like(cb.lower(cb.coalesce(root.get("objective"), "")), pattern),
+						cb.like(cb.lower(cb.coalesce(root.get("techStack"), "")), pattern)));
+			}
+			return cb.and(predicates.toArray(new Predicate[0]));
+		};
+		Pageable ordered = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+				Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+		return findAll(spec, ordered);
+	}
+
+	/**
+	 * Searches requirements owned by a specific enterprise across optional status
+	 * and keyword filters.
+	 *
+	 * @author @Sonsiunhan
+	 */
+	default Page<Requirement> searchEnterpriseRequirements(Long enterpriseId, RequirementStatus status, String keyword,
+			Pageable pageable) {
+		Specification<Requirement> spec = (root, query, cb) -> {
+			List<Predicate> predicates = new ArrayList<>();
+			predicates.add(cb.equal(root.get("enterprise").get("userId"), enterpriseId));
+			if (status != null) {
+				predicates.add(cb.equal(root.get("status"), status));
+			}
+			if (keyword != null && !keyword.isBlank()) {
+				String pattern = "%" + keyword.trim().toLowerCase(Locale.ROOT) + "%";
+				predicates.add(cb.or(cb.like(cb.lower(root.get("title")), pattern),
+						cb.like(cb.lower(cb.coalesce(root.get("domainTag"), "")), pattern)));
+			}
+			return cb.and(predicates.toArray(new Predicate[0]));
+		};
+		Pageable ordered = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(),
+				Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id")));
+		return findAll(spec, ordered);
+	}
 }
