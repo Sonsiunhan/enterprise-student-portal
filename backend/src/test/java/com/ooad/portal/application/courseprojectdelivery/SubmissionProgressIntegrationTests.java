@@ -38,6 +38,7 @@ import com.ooad.portal.persistence.repository.requirementmanagement.RequirementR
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementRepository;
 import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.systemmonitoring.AuditLogRepository;
 import com.ooad.portal.services.filestorage.internal.storage.InMemoryObjectStorageClient;
 import com.ooad.portal.services.notification.NotificationEventType;
 import com.ooad.portal.services.notification.internal.broker.InMemoryNotificationEventBroker;
@@ -80,6 +81,9 @@ class SubmissionProgressIntegrationTests {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private AuditLogRepository auditLogRepository;
 
 	@Autowired
 	private RoleRepository roleRepository;
@@ -226,6 +230,7 @@ class SubmissionProgressIntegrationTests {
 			fileMetadataRepository.deleteById(fileId);
 		}
 		notificationRecordRepository.deleteAll();
+		auditLogRepository.deleteAll();
 		if (extraStudentId != null) {
 			studentRepository.deleteById(extraStudentId);
 			userRepository.deleteById(extraStudentId);

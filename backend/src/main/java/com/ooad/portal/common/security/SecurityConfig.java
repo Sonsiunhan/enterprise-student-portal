@@ -40,12 +40,15 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 public class SecurityConfig {
 
 	private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final AuditHttpRequestFilter auditHttpRequestFilter;
 	private final ObjectMapper objectMapper;
 	private final List<String> allowedOrigins;
 
-	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, ObjectMapper objectMapper,
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter,
+			AuditHttpRequestFilter auditHttpRequestFilter, ObjectMapper objectMapper,
 			@Value("${app.cors.allowed-origins:http://localhost:3000}") String allowedOriginsCsv) {
 		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+		this.auditHttpRequestFilter = auditHttpRequestFilter;
 		this.objectMapper = objectMapper;
 		this.allowedOrigins = Arrays.stream(allowedOriginsCsv.split(",")).map(String::trim).filter(s -> !s.isEmpty())
 				.toList();
@@ -70,7 +73,8 @@ public class SecurityConfig {
 				.exceptionHandling(ex -> ex
 						.authenticationEntryPoint((req, res, authEx) -> writeErrorResponse(res, ErrorCode.UNAUTHORIZED))
 						.accessDeniedHandler((req, res, deniedEx) -> writeErrorResponse(res, ErrorCode.FORBIDDEN)))
-				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class)
+				.addFilterAfter(auditHttpRequestFilter, JwtAuthenticationFilter.class);
 
 		return http.build();
 	}
