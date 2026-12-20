@@ -5,6 +5,9 @@ import com.ooad.portal.application.courseprojectdelivery.IProjectWorkspace;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.AssignTaskRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.CreateGroupRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.InviteMemberRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ModerateCommentRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.OpenChannelRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.PostCommentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.RespondInvitationRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SubmitDeliverableRequest;
@@ -12,6 +15,8 @@ import com.ooad.portal.application.courseprojectdelivery.dto.request.TransferLea
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateMilestoneProgressRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionChannelResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupInvitationResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupMilestoneWorkspaceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
@@ -19,14 +24,17 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneP
 import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.StudentGroupResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.SubmissionResponse;
+import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.domain.classandgroup.AssignmentStatus;
 import java.util.List;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
  * {@link ICourseDelivery} and {@link IProjectWorkspace} for
- * {@code Application.CourseProjectDelivery} ([7] §2.3, UC12, UC13, UC16, UC17).
+ * {@code Application.CourseProjectDelivery} ([7] §2.3, UC12, UC13, UC15, UC16,
+ * UC17).
  *
  * @author Hieu
  * @author @Sonsiunhan
@@ -38,14 +46,16 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace {
 	private final TaskAssignmentService taskAssignmentService;
 	private final GroupFormationService groupFormationService;
 	private final SubmissionProgressService submissionProgressService;
+	private final DiscussionService discussionService;
 
 	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService,
 			TaskAssignmentService taskAssignmentService, GroupFormationService groupFormationService,
-			SubmissionProgressService submissionProgressService) {
+			SubmissionProgressService submissionProgressService, DiscussionService discussionService) {
 		this.requirementReceptionService = requirementReceptionService;
 		this.taskAssignmentService = taskAssignmentService;
 		this.groupFormationService = groupFormationService;
 		this.submissionProgressService = submissionProgressService;
+		this.discussionService = discussionService;
 	}
 
 	@Override
@@ -158,5 +168,30 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace {
 	public SubmissionResponse submitDeliverable(Long studentUserId, Long milestoneId, SubmitDeliverableRequest request,
 			String headerIdempotencyKey) {
 		return submissionProgressService.submitDeliverable(studentUserId, milestoneId, request, headerIdempotencyKey);
+	}
+
+	@Override
+	public DiscussionChannelResponse openOrGetChannel(Long requesterUserId, String requesterRoleCode,
+			OpenChannelRequest request) {
+		return discussionService.openOrGetChannel(requesterUserId, requesterRoleCode, request);
+	}
+
+	@Override
+	public PageResponse<DiscussionCommentResponse> getChannelComments(Long requesterUserId, String requesterRoleCode,
+			Long channelId, Long afterSequence, Pageable pageable) {
+		return discussionService.getChannelComments(requesterUserId, requesterRoleCode, channelId, afterSequence,
+				pageable);
+	}
+
+	@Override
+	public DiscussionCommentResponse postComment(Long authorUserId, String authorRoleCode, Long channelId,
+			PostCommentRequest request) {
+		return discussionService.postComment(authorUserId, authorRoleCode, channelId, request);
+	}
+
+	@Override
+	public DiscussionCommentResponse moderateComment(Long moderatorUserId, String moderatorRoleCode, Long commentId,
+			ModerateCommentRequest request) {
+		return discussionService.moderateComment(moderatorUserId, moderatorRoleCode, commentId, request);
 	}
 }
