@@ -107,6 +107,21 @@ public class CourseClass extends BaseEntity {
 		}
 	}
 
+	/**
+	 * Updates synchronized course class metadata without disturbing existing
+	 * enrollments, assignments, or student groups (UC19).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	public void updateSyncedInfo(String courseCode, String courseName, String semester, Lecturer lecturer,
+			String externalId) {
+		this.courseCode = courseCode;
+		this.courseName = courseName;
+		this.semester = semester;
+		this.lecturer = lecturer;
+		this.externalId = externalId;
+	}
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) {
