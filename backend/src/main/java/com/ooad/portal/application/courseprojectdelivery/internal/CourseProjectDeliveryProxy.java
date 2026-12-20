@@ -1,25 +1,34 @@
 package com.ooad.portal.application.courseprojectdelivery.internal;
 
 import com.ooad.portal.application.courseprojectdelivery.ICourseDelivery;
-import com.ooad.portal.application.courseprojectdelivery.dto.ReceiveRequirementRequest;
-import com.ooad.portal.application.courseprojectdelivery.dto.RequirementReceptionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.AssignTaskRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
+import com.ooad.portal.domain.classandgroup.AssignmentStatus;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
  * {@link ICourseDelivery} for {@code Application.CourseProjectDelivery} ([7]
- * §2.3, UC12).
+ * §2.3, UC12, UC13).
  *
  * @author Hieu
+ * @author @Sonsiunhan
  */
 @Service
 class CourseProjectDeliveryProxy implements ICourseDelivery {
 
 	private final RequirementReceptionService requirementReceptionService;
+	private final TaskAssignmentService taskAssignmentService;
 
-	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService) {
+	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService,
+			TaskAssignmentService taskAssignmentService) {
 		this.requirementReceptionService = requirementReceptionService;
+		this.taskAssignmentService = taskAssignmentService;
 	}
 
 	@Override
@@ -36,5 +45,37 @@ class CourseProjectDeliveryProxy implements ICourseDelivery {
 	@Override
 	public List<RequirementReceptionResponse> listReceivedRequirements(Long lecturerUserId) {
 		return requirementReceptionService.listReceivedRequirements(lecturerUserId);
+	}
+
+	@Override
+	public List<LecturerClassResponse> listLecturerClasses(Long lecturerUserId) {
+		return taskAssignmentService.listLecturerClasses(lecturerUserId);
+	}
+
+	@Override
+	public List<AssignmentResponse> listLecturerAssignments(Long lecturerUserId, Long courseClassId,
+			AssignmentStatus status) {
+		return taskAssignmentService.listLecturerAssignments(lecturerUserId, courseClassId, status);
+	}
+
+	@Override
+	public AssignmentResponse getLecturerAssignment(Long lecturerUserId, Long assignmentId) {
+		return taskAssignmentService.getLecturerAssignment(lecturerUserId, assignmentId);
+	}
+
+	@Override
+	public AssignmentResponse assignTask(Long lecturerUserId, AssignTaskRequest request) {
+		return taskAssignmentService.assignTask(lecturerUserId, request);
+	}
+
+	@Override
+	public AssignmentResponse updateAssignment(Long lecturerUserId, Long assignmentId,
+			UpdateAssignmentRequest request) {
+		return taskAssignmentService.updateAssignment(lecturerUserId, assignmentId, request);
+	}
+
+	@Override
+	public AssignmentResponse cancelAssignment(Long lecturerUserId, Long assignmentId) {
+		return taskAssignmentService.cancelAssignment(lecturerUserId, assignmentId);
 	}
 }
