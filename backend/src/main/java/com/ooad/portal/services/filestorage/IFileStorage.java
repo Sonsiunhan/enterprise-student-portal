@@ -14,6 +14,14 @@ public interface IFileStorage {
 
 	FileStream downloadFile(Long fileId);
 
+	PresignedUploadTicket createPresignedUpload(String originalFilename, String contentType, long sizeBytes,
+			FilePurpose purpose);
+
+	FileMetadata confirmPresignedUpload(String objectKey, String originalFilename, String contentType,
+			String sha256Hash, FilePurpose purpose, Long uploaderUserId);
+
+	PresignedDownloadTicket createPresignedDownload(Long fileId);
+
 	void deleteFile(Long fileId, Long requesterUserId, boolean isAdmin);
 
 	boolean verifyIntegrity(byte[] content, String expectedSha256);

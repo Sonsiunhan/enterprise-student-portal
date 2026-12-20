@@ -1,0 +1,18 @@
+package com.ooad.portal.persistence.repository.evaluation;
+
+import com.ooad.portal.domain.evaluation.EnterpriseAcceptance;
+import java.util.List;
+import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+/**
+ * Persistence repository for {@link EnterpriseAcceptance} records.
+ *
+ * @author @Sonsiunhan
+ */
+public interface EnterpriseAcceptanceRepository extends JpaRepository<EnterpriseAcceptance, Long> {
+
+	Optional<EnterpriseAcceptance> findBySubmissionId(Long submissionId);
+
+	List<EnterpriseAcceptance> findBySubmissionGroupId(Long groupId);
+}

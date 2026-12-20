@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ooad.portal.domain.accountmanagement.User;
 import com.ooad.portal.persistence.config.JpaAuditingConfig;
+import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
+import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
 import com.ooad.portal.services.notification.NotificationChannel;
 import com.ooad.portal.services.notification.NotificationEventType;
 import com.ooad.portal.services.notification.NotificationRecord;

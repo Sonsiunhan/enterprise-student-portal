@@ -10,11 +10,11 @@ import com.ooad.portal.domain.accountmanagement.Enterprise;
 import com.ooad.portal.domain.accountmanagement.Lecturer;
 import com.ooad.portal.domain.accountmanagement.Student;
 import com.ooad.portal.domain.accountmanagement.User;
-import com.ooad.portal.persistence.repository.AdministratorRepository;
-import com.ooad.portal.persistence.repository.EnterpriseRepository;
-import com.ooad.portal.persistence.repository.LecturerRepository;
-import com.ooad.portal.persistence.repository.StudentRepository;
-import com.ooad.portal.persistence.repository.UserRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.AdministratorRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.EnterpriseRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.LecturerRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.StudentRepository;
+import com.ooad.portal.persistence.repository.accountmanagement.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
