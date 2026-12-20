@@ -2,11 +2,12 @@ package com.ooad.portal.application.accountmanagement;
 
 import com.ooad.portal.application.accountmanagement.dto.AuthResult;
 import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
+import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
 import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
 
 /**
  * Public interface for authentication operations exposed by
- * {@code Application.AccountManagement} ([7] §2.1, UC01).
+ * {@code Application.AccountManagement} ([7] §2.1, UC01, UC03).
  *
  * @author @Sonsiunhan
  */
@@ -17,4 +18,12 @@ public interface IAuthentication {
 	void logout(String authorizationHeader);
 
 	AuthenticatedUserResponse getCurrentUser(Long userId);
+
+	/**
+	 * Verifies the user's current password and updates their password hash using
+	 * {@code PasswordEncoder} (UC03).
+	 *
+	 * @author Hieu
+	 */
+	void changePassword(Long userId, ChangePasswordRequest request);
 }

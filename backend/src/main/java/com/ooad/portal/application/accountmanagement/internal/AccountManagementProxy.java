@@ -2,16 +2,23 @@ package com.ooad.portal.application.accountmanagement.internal;
 
 import com.ooad.portal.application.accountmanagement.IAccountAdministration;
 import com.ooad.portal.application.accountmanagement.IAuthentication;
+import com.ooad.portal.application.accountmanagement.dto.AdminAccountResponse;
+import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountRequest;
+import com.ooad.portal.application.accountmanagement.dto.AdminUpdateAccountStatusRequest;
 import com.ooad.portal.application.accountmanagement.dto.AuthResult;
 import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
+import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
 import com.ooad.portal.application.accountmanagement.dto.EnterpriseProfileResponse;
 import com.ooad.portal.application.accountmanagement.dto.EnterpriseRegisterRequest;
 import com.ooad.portal.application.accountmanagement.dto.EnterpriseVerificationRequest;
 import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
 import com.ooad.portal.application.accountmanagement.dto.PermissionResponse;
 import com.ooad.portal.application.accountmanagement.dto.RoleWithPermissionsResponse;
+import com.ooad.portal.application.accountmanagement.dto.UpdateProfileRequest;
 import com.ooad.portal.application.accountmanagement.dto.UpdateRolePermissionsRequest;
+import com.ooad.portal.application.accountmanagement.dto.UserProfileResponse;
 import com.ooad.portal.common.dto.PageResponse;
+import com.ooad.portal.domain.accountmanagement.AccountStatus;
 import com.ooad.portal.domain.accountmanagement.EnterpriseVerificationStatus;
 import java.util.List;
 import org.springframework.data.domain.Pageable;
@@ -32,12 +39,18 @@ class AccountManagementProxy implements IAuthentication, IAccountAdministration 
 	private final AuthenticationService authenticationService;
 	private final RbacManagementService rbacManagementService;
 	private final EnterpriseVerificationService enterpriseVerificationService;
+	private final ProfileManagementService profileManagementService;
+	private final UserAccountManagementService userAccountManagementService;
 
 	AccountManagementProxy(AuthenticationService authenticationService, RbacManagementService rbacManagementService,
-			EnterpriseVerificationService enterpriseVerificationService) {
+			EnterpriseVerificationService enterpriseVerificationService,
+			ProfileManagementService profileManagementService,
+			UserAccountManagementService userAccountManagementService) {
 		this.authenticationService = authenticationService;
 		this.rbacManagementService = rbacManagementService;
 		this.enterpriseVerificationService = enterpriseVerificationService;
+		this.profileManagementService = profileManagementService;
+		this.userAccountManagementService = userAccountManagementService;
 	}
 
 	@Override
@@ -53,6 +66,11 @@ class AccountManagementProxy implements IAuthentication, IAccountAdministration 
 	@Override
 	public AuthenticatedUserResponse getCurrentUser(Long userId) {
 		return authenticationService.getCurrentUser(userId);
+	}
+
+	@Override
+	public void changePassword(Long userId, ChangePasswordRequest request) {
+		authenticationService.changePassword(userId, request);
 	}
 
 	@Override
@@ -90,5 +108,37 @@ class AccountManagementProxy implements IAuthentication, IAccountAdministration 
 	public EnterpriseProfileResponse verifyEnterprise(Long enterpriseUserId, EnterpriseVerificationRequest request,
 			Long adminUserId) {
 		return enterpriseVerificationService.verifyEnterprise(enterpriseUserId, request, adminUserId);
+	}
+
+	@Override
+	public UserProfileResponse getProfile(Long userId) {
+		return profileManagementService.getProfile(userId);
+	}
+
+	@Override
+	public UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
+		return profileManagementService.updateProfile(userId, request);
+	}
+
+	@Override
+	public PageResponse<AdminAccountResponse> searchAccounts(String keyword, String roleCode, AccountStatus status,
+			Pageable pageable) {
+		return userAccountManagementService.searchAccounts(keyword, roleCode, status, pageable);
+	}
+
+	@Override
+	public AdminAccountResponse getAccountDetail(Long accountId) {
+		return userAccountManagementService.getAccountDetail(accountId);
+	}
+
+	@Override
+	public AdminAccountResponse updateAccount(Long accountId, AdminUpdateAccountRequest request, Long adminUserId) {
+		return userAccountManagementService.updateAccount(accountId, request, adminUserId);
+	}
+
+	@Override
+	public AdminAccountResponse updateAccountStatus(Long accountId, AdminUpdateAccountStatusRequest request,
+			Long adminUserId) {
+		return userAccountManagementService.updateAccountStatus(accountId, request, adminUserId);
 	}
 }

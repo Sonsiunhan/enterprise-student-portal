@@ -2,6 +2,7 @@ package com.ooad.portal.application.accountmanagement.internal;
 
 import com.ooad.portal.application.accountmanagement.dto.AuthResult;
 import com.ooad.portal.application.accountmanagement.dto.AuthenticatedUserResponse;
+import com.ooad.portal.application.accountmanagement.dto.ChangePasswordRequest;
 import com.ooad.portal.application.accountmanagement.dto.LoginRequest;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
@@ -107,6 +108,31 @@ class AuthenticationService {
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy tài khoản người dùng"));
 		Role role = loadRoleWithPermissions(user);
 		return toUserResponse(user, role.getCode(), extractPermissionCodes(role));
+	}
+
+	/**
+	 * Verifies the user's current password, validates confirmation and non-reuse,
+	 * and stores the newly encoded BCrypt password hash (UC03).
+	 *
+	 * @author Hieu
+	 */
+	@Transactional
+	void changePassword(Long userId, ChangePasswordRequest request) {
+		User user = userRepository.findById(userId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy tài khoản người dùng"));
+
+		if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Mật khẩu hiện tại không chính xác");
+		}
+		if (request.confirmPassword() != null && !request.newPassword().equals(request.confirmPassword())) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Xác nhận mật khẩu mới không khớp");
+		}
+		if (passwordEncoder.matches(request.newPassword(), user.getPasswordHash())) {
+			throw new BusinessException(ErrorCode.BAD_REQUEST, "Mật khẩu mới không được trùng với mật khẩu hiện tại");
+		}
+
+		user.changePasswordHash(passwordEncoder.encode(request.newPassword()));
+		userRepository.save(user);
 	}
 
 	private Role loadRoleWithPermissions(User user) {
