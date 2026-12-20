@@ -1,42 +1,51 @@
 package com.ooad.portal.application.courseprojectdelivery.internal;
 
 import com.ooad.portal.application.courseprojectdelivery.ICourseDelivery;
+import com.ooad.portal.application.courseprojectdelivery.IProjectWorkspace;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.AssignTaskRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.CreateGroupRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.InviteMemberRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.RespondInvitationRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SubmitDeliverableRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.TransferLeaderRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateMilestoneProgressRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupInvitationResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupMilestoneWorkspaceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneProgressResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.StudentGroupResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.SubmissionResponse;
 import com.ooad.portal.domain.classandgroup.AssignmentStatus;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
- * {@link ICourseDelivery} for {@code Application.CourseProjectDelivery} ([7]
- * §2.3, UC12, UC13, UC16).
+ * {@link ICourseDelivery} and {@link IProjectWorkspace} for
+ * {@code Application.CourseProjectDelivery} ([7] §2.3, UC12, UC13, UC16, UC17).
  *
  * @author Hieu
  * @author @Sonsiunhan
  */
 @Service
-class CourseProjectDeliveryProxy implements ICourseDelivery {
+class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace {
 
 	private final RequirementReceptionService requirementReceptionService;
 	private final TaskAssignmentService taskAssignmentService;
 	private final GroupFormationService groupFormationService;
+	private final SubmissionProgressService submissionProgressService;
 
 	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService,
-			TaskAssignmentService taskAssignmentService, GroupFormationService groupFormationService) {
+			TaskAssignmentService taskAssignmentService, GroupFormationService groupFormationService,
+			SubmissionProgressService submissionProgressService) {
 		this.requirementReceptionService = requirementReceptionService;
 		this.taskAssignmentService = taskAssignmentService;
 		this.groupFormationService = groupFormationService;
+		this.submissionProgressService = submissionProgressService;
 	}
 
 	@Override
@@ -131,5 +140,23 @@ class CourseProjectDeliveryProxy implements ICourseDelivery {
 	@Override
 	public StudentGroupResponse disbandGroup(Long leaderUserId, Long groupId) {
 		return groupFormationService.disbandGroup(leaderUserId, groupId);
+	}
+
+	@Override
+	public List<GroupMilestoneWorkspaceResponse> getGroupMilestones(Long requesterUserId, String requesterRoleCode,
+			Long groupId) {
+		return submissionProgressService.getGroupMilestones(requesterUserId, requesterRoleCode, groupId);
+	}
+
+	@Override
+	public MilestoneProgressResponse updateMilestoneProgress(Long studentUserId, Long milestoneId,
+			UpdateMilestoneProgressRequest request) {
+		return submissionProgressService.updateMilestoneProgress(studentUserId, milestoneId, request);
+	}
+
+	@Override
+	public SubmissionResponse submitDeliverable(Long studentUserId, Long milestoneId, SubmitDeliverableRequest request,
+			String headerIdempotencyKey) {
+		return submissionProgressService.submitDeliverable(studentUserId, milestoneId, request, headerIdempotencyKey);
 	}
 }
