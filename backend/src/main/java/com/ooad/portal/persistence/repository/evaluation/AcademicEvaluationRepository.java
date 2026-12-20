@@ -16,4 +16,6 @@ public interface AcademicEvaluationRepository extends JpaRepository<AcademicEval
 	Optional<AcademicEvaluation> findBySubmissionId(Long submissionId);
 
 	List<AcademicEvaluation> findBySubmissionGroupIdAndPublishedTrue(Long groupId);
+
+	List<AcademicEvaluation> findBySubmissionAssignmentMilestoneAssignmentId(Long assignmentId);
 }

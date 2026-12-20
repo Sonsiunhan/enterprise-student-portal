@@ -26,4 +26,7 @@ public interface StudentGroupRepository extends JpaRepository<StudentGroup, Long
 			"assignment.reception", "assignment.reception.requirement", "assignment.reception.requirement.enterprise",
 			"leader", "leader.user"})
 	Optional<StudentGroup> findWithWorkspaceDetailsById(Long id);
+
+	@EntityGraph(attributePaths = {"leader", "leader.user"})
+	List<StudentGroup> findByAssignmentIdOrderByNameAsc(Long assignmentId);
 }

@@ -30,4 +30,7 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 
 	@EntityGraph(attributePaths = {"file", "submittedBy", "submittedBy.user", "group", "assignmentMilestone"})
 	Optional<Submission> findWithDetailsByIdempotencyKey(String idempotencyKey);
+
+	@EntityGraph(attributePaths = {"group", "assignmentMilestone"})
+	List<Submission> findByAssignmentMilestoneAssignmentIdOrderByVersionNumberDesc(Long assignmentId);
 }
