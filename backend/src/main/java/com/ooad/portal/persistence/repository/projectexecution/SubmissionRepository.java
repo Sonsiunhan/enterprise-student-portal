@@ -20,4 +20,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 	long countByGroupIdAndAssignmentMilestoneId(Long groupId, Long assignmentMilestoneId);
 
 	boolean existsByAssignmentMilestoneAssignmentId(Long assignmentId);
+
+	boolean existsByGroupId(Long groupId);
 }
