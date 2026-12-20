@@ -1,4 +1,4 @@
-package com.ooad.portal.application.requirementcatalog.dto;
+package com.ooad.portal.application.requirementcatalog.dto.response;
 
 import com.ooad.portal.domain.requirementmanagement.Milestone;
 
