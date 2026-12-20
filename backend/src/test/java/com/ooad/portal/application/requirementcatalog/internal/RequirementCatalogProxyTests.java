@@ -8,11 +8,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.requirementcatalog.dto.CreateRequirementRequest;
-import com.ooad.portal.application.requirementcatalog.dto.EnterpriseRequirementResponse;
-import com.ooad.portal.application.requirementcatalog.dto.MilestoneItemRequest;
-import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementRequest;
-import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementStatusRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.CreateRequirementRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.MilestoneItemRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.UpdateRequirementRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.UpdateRequirementStatusRequest;
+import com.ooad.portal.application.requirementcatalog.dto.response.EnterpriseRequirementResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;

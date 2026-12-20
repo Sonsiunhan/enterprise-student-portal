@@ -1,4 +1,4 @@
-package com.ooad.portal.application.requirementcatalog.dto;
+package com.ooad.portal.application.requirementcatalog.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;

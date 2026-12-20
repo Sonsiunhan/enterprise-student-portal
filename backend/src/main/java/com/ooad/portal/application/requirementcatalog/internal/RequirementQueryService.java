@@ -1,8 +1,8 @@
 package com.ooad.portal.application.requirementcatalog.internal;
 
 import com.ooad.portal.application.requirementcatalog.IRequirementQuery;
-import com.ooad.portal.application.requirementcatalog.dto.PublicRequirementDetailResponse;
-import com.ooad.portal.application.requirementcatalog.dto.PublicRequirementSummaryResponse;
+import com.ooad.portal.application.requirementcatalog.dto.response.PublicRequirementDetailResponse;
+import com.ooad.portal.application.requirementcatalog.dto.response.PublicRequirementSummaryResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;

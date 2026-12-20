@@ -1,9 +1,9 @@
 package com.ooad.portal.application.requirementcatalog;
 
-import com.ooad.portal.application.requirementcatalog.dto.CreateRequirementRequest;
-import com.ooad.portal.application.requirementcatalog.dto.EnterpriseRequirementResponse;
-import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementRequest;
-import com.ooad.portal.application.requirementcatalog.dto.UpdateRequirementStatusRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.CreateRequirementRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.UpdateRequirementRequest;
+import com.ooad.portal.application.requirementcatalog.dto.request.UpdateRequirementStatusRequest;
+import com.ooad.portal.application.requirementcatalog.dto.response.EnterpriseRequirementResponse;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.domain.requirementmanagement.RequirementStatus;
 import org.springframework.data.domain.Pageable;

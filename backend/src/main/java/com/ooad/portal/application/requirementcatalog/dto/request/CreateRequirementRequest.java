@@ -1,4 +1,4 @@
-package com.ooad.portal.application.requirementcatalog.dto;
+package com.ooad.portal.application.requirementcatalog.dto.request;
 
 import com.ooad.portal.domain.requirementmanagement.RequirementStatus;
 import jakarta.validation.Valid;
