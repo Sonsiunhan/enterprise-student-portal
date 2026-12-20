@@ -88,6 +88,20 @@ jobs:
   backend-ci:
     name: backend-ci
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: portal_ci_test
+          POSTGRES_USER: portal_ci
+          POSTGRES_PASSWORD: portal_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U portal_ci -d portal_ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     defaults:
       run:
         working-directory: backend
@@ -102,8 +116,18 @@ jobs:
           java-version: "21"
           cache: "maven"
 
-      - name: Format check, Build, and Test (Spotless + Maven)
+      - name: Format check, Build, and Test (Spotless + H2)
         run: mvn -B verify
+
+      - name: Run PostgreSQL 16 Integration Tests (Flyway + API Suite)
+        env:
+          TEST_DB_URL: jdbc:postgresql://localhost:5432/portal_ci_test
+          TEST_DB_USERNAME: portal_ci
+          TEST_DB_PASSWORD: portal_ci_password
+          TEST_DB_DRIVER: org.postgresql.Driver
+        run: >-
+          mvn -B test
+          -Dtest="*MigrationTests,PostgresIntegrationVerificationTests,*IntegrationTests"
 
   docker-ci:
     name: docker-ci
