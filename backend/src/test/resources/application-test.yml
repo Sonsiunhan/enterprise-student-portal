@@ -42,4 +42,12 @@ app:
     kafka:
       enabled: false
       topic: discussion.comments
+  monitoring:
+    audit:
+      async-enabled: true
+    export:
+      scheduled-enabled: false
+      interval-ms: 28800000
+      format: CSV
+      max-rows: 50000
 
