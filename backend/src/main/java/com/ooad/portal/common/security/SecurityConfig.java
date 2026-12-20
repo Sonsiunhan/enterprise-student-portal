@@ -62,7 +62,7 @@ public class SecurityConfig {
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/api/v1/health", "/actuator/health", "/api/v1/auth/login",
-								"/api/v1/enterprises/register")
+								"/api/v1/enterprises/register", "/ws/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/files/presign-upload",
 								"/api/v1/files/confirm-upload")
