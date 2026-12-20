@@ -164,7 +164,7 @@ class RequirementCatalogProxyTests {
 		when(receptionRepository.existsByRequirementId(20L)).thenReturn(true);
 		assertThatThrownBy(() -> service.deleteRequirement(2L, 20L)).isInstanceOf(BusinessException.class)
 				.extracting("errorCode").isEqualTo(ErrorCode.CONFLICT);
-		verify(requirementRepository, never()).delete(any());
+		verify(requirementRepository, never()).delete(any(Requirement.class));
 
 		// No reception -> deleted cleanly
 		when(receptionRepository.existsByRequirementId(20L)).thenReturn(false);
