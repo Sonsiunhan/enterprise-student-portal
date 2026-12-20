@@ -5,8 +5,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
- * Enables Spring scheduling for {@link RetrySchedulerThread} when notification
- * retry polling is enabled.
+ * Enables Spring scheduling for
+ * {@link com.ooad.portal.services.notification.internal.RetrySchedulerThread}
+ * when notification retry polling is enabled.
  *
  * @author @Sonsiunhan
  */

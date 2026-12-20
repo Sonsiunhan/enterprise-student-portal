@@ -3,7 +3,8 @@ package com.ooad.portal.services.notification.internal.email;
 import com.ooad.portal.services.notification.NotificationEvent;
 
 /**
- * Outbound email dispatch gateway invoked by {@link NotificationConsumer}.
+ * Outbound email dispatch gateway invoked by
+ * {@link com.ooad.portal.services.notification.internal.NotificationConsumer}.
  *
  * @author @Sonsiunhan
  */

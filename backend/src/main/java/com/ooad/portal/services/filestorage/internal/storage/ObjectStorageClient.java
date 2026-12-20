@@ -1,9 +1,10 @@
 package com.ooad.portal.services.filestorage.internal.storage;
 
 /**
- * Storage adapter boundary decoupling {@link FileStorageProxy} from the
- * underlying MinIO SDK so CI tests can run without an external MinIO container
- * ([8] §2.3.3).
+ * Storage adapter boundary decoupling
+ * {@link com.ooad.portal.services.filestorage.internal.FileStorageProxy} from
+ * the underlying MinIO SDK so CI tests can run without an external MinIO
+ * container ([8] §2.3.3).
  *
  * @author @Sonsiunhan
  */
