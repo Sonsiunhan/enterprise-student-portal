@@ -28,4 +28,7 @@ public interface RequirementReceptionRepository extends JpaRepository<Requiremen
 
 	@EntityGraph(attributePaths = {"lecturer", "lecturer.user"})
 	List<RequirementReception> findWithLecturerByRequirementId(Long requirementId);
+
+	@EntityGraph(attributePaths = {"requirement", "requirement.enterprise", "lecturer"})
+	Optional<RequirementReception> findWithDetailsById(Long id);
 }
