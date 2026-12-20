@@ -97,6 +97,15 @@ public class AssignmentMilestone extends BaseEntity {
 		return maxSubmissions;
 	}
 
+	public void updateDetails(String title, String deliverableDescription, int orderIndex, Instant dueAt,
+			int maxSubmissions) {
+		this.title = title;
+		this.deliverableDescription = deliverableDescription;
+		this.orderIndex = orderIndex;
+		this.dueAt = dueAt;
+		this.maxSubmissions = maxSubmissions;
+	}
+
 	public void extendDeadline(Instant newDueAt) {
 		this.dueAt = newDueAt;
 	}

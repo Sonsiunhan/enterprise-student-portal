@@ -114,6 +114,15 @@ public class Assignment extends BaseEntity {
 		return status;
 	}
 
+	public void updateDetails(String title, String instructions, int minGroupSize, int maxGroupSize,
+			int maxSubmissionsPerMilestone) {
+		this.title = title;
+		this.instructions = instructions;
+		this.minGroupSize = minGroupSize;
+		this.maxGroupSize = maxGroupSize;
+		this.maxSubmissionsPerMilestone = maxSubmissionsPerMilestone;
+	}
+
 	public void cancel() {
 		this.status = AssignmentStatus.CANCELLED;
 	}

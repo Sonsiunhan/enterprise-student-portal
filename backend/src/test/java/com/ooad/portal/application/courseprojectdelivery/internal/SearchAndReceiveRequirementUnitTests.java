@@ -7,8 +7,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.courseprojectdelivery.dto.ReceiveRequirementRequest;
-import com.ooad.portal.application.courseprojectdelivery.dto.RequirementReceptionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;

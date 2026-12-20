@@ -1,8 +1,8 @@
 package com.ooad.portal.application.courseprojectdelivery.web;
 
 import com.ooad.portal.application.courseprojectdelivery.ICourseDelivery;
-import com.ooad.portal.application.courseprojectdelivery.dto.ReceiveRequirementRequest;
-import com.ooad.portal.application.courseprojectdelivery.dto.RequirementReceptionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;
 import jakarta.validation.Valid;

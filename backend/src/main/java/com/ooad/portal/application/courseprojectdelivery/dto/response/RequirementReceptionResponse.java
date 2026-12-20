@@ -1,4 +1,4 @@
-package com.ooad.portal.application.courseprojectdelivery.dto;
+package com.ooad.portal.application.courseprojectdelivery.dto.response;
 
 import com.ooad.portal.domain.accountmanagement.Enterprise;
 import com.ooad.portal.domain.requirementmanagement.Requirement;

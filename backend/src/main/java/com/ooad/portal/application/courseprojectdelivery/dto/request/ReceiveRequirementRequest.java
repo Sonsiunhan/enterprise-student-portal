@@ -1,4 +1,4 @@
-package com.ooad.portal.application.courseprojectdelivery.dto;
+package com.ooad.portal.application.courseprojectdelivery.dto.request;
 
 import jakarta.validation.constraints.Size;
 
