@@ -15,4 +15,6 @@ public interface EnterpriseAcceptanceRepository extends JpaRepository<Enterprise
 	Optional<EnterpriseAcceptance> findBySubmissionId(Long submissionId);
 
 	List<EnterpriseAcceptance> findBySubmissionGroupId(Long groupId);
+
+	List<EnterpriseAcceptance> findBySubmissionAssignmentMilestoneAssignmentId(Long assignmentId);
 }

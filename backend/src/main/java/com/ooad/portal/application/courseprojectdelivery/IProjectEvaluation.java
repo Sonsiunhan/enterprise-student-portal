@@ -1,0 +1,34 @@
+package com.ooad.portal.application.courseprojectdelivery;
+
+import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
+import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
+
+/**
+ * Public evaluation interface exposed by
+ * {@code Application.CourseProjectDelivery} for class-specific milestone
+ * deadline extensions and CSV/XLSX grade summary exports (UC14, P1-06, [7]).
+ *
+ * @author @Sonsiunhan
+ */
+public interface IProjectEvaluation {
+
+	/**
+	 * Extends the submission deadline on a class-specific
+	 * {@code AssignmentMilestone} without affecting the enterprise template
+	 * milestone or other classes (UC14, P1-06).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	AssignmentMilestoneResponse extendDeadline(Long lecturerUserId, Long milestoneId,
+			ExtendMilestoneDeadlineRequest request);
+
+	/**
+	 * Exports a consolidated CSV or XLSX grade report across all active student
+	 * groups in the specified assignment (UC14).
+	 *
+	 * @author @Sonsiunhan
+	 */
+	ExportResult exportGrades(Long lecturerUserId, Long assignmentId, ExportFormat format);
+}

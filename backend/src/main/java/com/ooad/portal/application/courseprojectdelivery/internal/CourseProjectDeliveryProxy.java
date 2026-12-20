@@ -1,9 +1,13 @@
 package com.ooad.portal.application.courseprojectdelivery.internal;
 
+import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
+import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.ICourseDelivery;
+import com.ooad.portal.application.courseprojectdelivery.IProjectEvaluation;
 import com.ooad.portal.application.courseprojectdelivery.IProjectWorkspace;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.AssignTaskRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.CreateGroupRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.InviteMemberRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ModerateCommentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.OpenChannelRequest;
@@ -14,6 +18,7 @@ import com.ooad.portal.application.courseprojectdelivery.dto.request.SubmitDeliv
 import com.ooad.portal.application.courseprojectdelivery.dto.request.TransferLeaderRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateMilestoneProgressRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionChannelResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentResponse;
@@ -32,30 +37,33 @@ import org.springframework.stereotype.Service;
 
 /**
  * Thin package-private Subsystem Proxy (Facade + Delegation) implementing
- * {@link ICourseDelivery} and {@link IProjectWorkspace} for
- * {@code Application.CourseProjectDelivery} ([7] §2.3, UC12, UC13, UC15, UC16,
- * UC17).
+ * {@link ICourseDelivery}, {@link IProjectWorkspace}, and
+ * {@link IProjectEvaluation} for {@code Application.CourseProjectDelivery} ([7]
+ * §2.3, UC12, UC13, UC14, UC15, UC16, UC17).
  *
  * @author Hieu
  * @author @Sonsiunhan
  */
 @Service
-class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace {
+class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, IProjectEvaluation {
 
 	private final RequirementReceptionService requirementReceptionService;
 	private final TaskAssignmentService taskAssignmentService;
 	private final GroupFormationService groupFormationService;
 	private final SubmissionProgressService submissionProgressService;
 	private final DiscussionService discussionService;
+	private final ProjectEvaluationService projectEvaluationService;
 
 	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService,
 			TaskAssignmentService taskAssignmentService, GroupFormationService groupFormationService,
-			SubmissionProgressService submissionProgressService, DiscussionService discussionService) {
+			SubmissionProgressService submissionProgressService, DiscussionService discussionService,
+			ProjectEvaluationService projectEvaluationService) {
 		this.requirementReceptionService = requirementReceptionService;
 		this.taskAssignmentService = taskAssignmentService;
 		this.groupFormationService = groupFormationService;
 		this.submissionProgressService = submissionProgressService;
 		this.discussionService = discussionService;
+		this.projectEvaluationService = projectEvaluationService;
 	}
 
 	@Override
@@ -193,5 +201,16 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace {
 	public DiscussionCommentResponse moderateComment(Long moderatorUserId, String moderatorRoleCode, Long commentId,
 			ModerateCommentRequest request) {
 		return discussionService.moderateComment(moderatorUserId, moderatorRoleCode, commentId, request);
+	}
+
+	@Override
+	public AssignmentMilestoneResponse extendDeadline(Long lecturerUserId, Long milestoneId,
+			ExtendMilestoneDeadlineRequest request) {
+		return projectEvaluationService.extendDeadline(lecturerUserId, milestoneId, request);
+	}
+
+	@Override
+	public ExportResult exportGrades(Long lecturerUserId, Long assignmentId, ExportFormat format) {
+		return projectEvaluationService.exportGrades(lecturerUserId, assignmentId, format);
 	}
 }
