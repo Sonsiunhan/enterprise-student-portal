@@ -3,6 +3,7 @@ package com.ooad.portal.persistence.repository.projectexecution;
 import com.ooad.portal.domain.projectexecution.MilestoneProgress;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -15,4 +16,7 @@ public interface MilestoneProgressRepository extends JpaRepository<MilestoneProg
 	List<MilestoneProgress> findByGroupId(Long groupId);
 
 	Optional<MilestoneProgress> findByGroupIdAndAssignmentMilestoneId(Long groupId, Long assignmentMilestoneId);
+
+	@EntityGraph(attributePaths = {"updatedBy", "updatedBy.user"})
+	List<MilestoneProgress> findWithUpdaterByGroupId(Long groupId);
 }

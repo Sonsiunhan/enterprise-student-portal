@@ -3,6 +3,7 @@ package com.ooad.portal.persistence.repository.projectexecution;
 import com.ooad.portal.domain.projectexecution.Submission;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -22,4 +23,11 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 	boolean existsByAssignmentMilestoneAssignmentId(Long assignmentId);
 
 	boolean existsByGroupId(Long groupId);
+
+	@EntityGraph(attributePaths = {"file", "submittedBy", "submittedBy.user"})
+	List<Submission> findWithDetailsByGroupIdAndAssignmentMilestoneIdOrderByVersionNumberDesc(Long groupId,
+			Long assignmentMilestoneId);
+
+	@EntityGraph(attributePaths = {"file", "submittedBy", "submittedBy.user", "group", "assignmentMilestone"})
+	Optional<Submission> findWithDetailsByIdempotencyKey(String idempotencyKey);
 }
