@@ -39,6 +39,12 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- Real-time WebSocket STOMP (SON-13, UC15) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- Security & JWT (SON-04) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

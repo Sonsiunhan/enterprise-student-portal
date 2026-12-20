@@ -61,3 +61,8 @@ app:
       initial-backoff-ms: ${NOTIFICATION_RETRY_INITIAL_BACKOFF_MS:2000}
       backoff-multiplier: ${NOTIFICATION_RETRY_BACKOFF_MULTIPLIER:2.0}
       poll-interval-ms: ${NOTIFICATION_RETRY_POLL_INTERVAL_MS:30000}
+  discussion:
+    kafka:
+      enabled: ${DISCUSSION_KAFKA_ENABLED:true}
+      topic: ${KAFKA_DISCUSSION_TOPIC:discussion.comments}
+
