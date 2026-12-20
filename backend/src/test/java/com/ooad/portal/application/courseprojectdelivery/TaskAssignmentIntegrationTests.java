@@ -38,6 +38,7 @@ import com.ooad.portal.persistence.repository.requirementmanagement.RequirementR
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementRepository;
 import com.ooad.portal.persistence.repository.services.FileMetadataRepository;
 import com.ooad.portal.persistence.repository.services.NotificationRecordRepository;
+import com.ooad.portal.persistence.repository.systemmonitoring.AuditLogRepository;
 import com.ooad.portal.services.filestorage.FileMetadata;
 import com.ooad.portal.services.filestorage.FilePurpose;
 import com.ooad.portal.services.notification.NotificationEventType;
@@ -79,6 +80,9 @@ class TaskAssignmentIntegrationTests {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private AuditLogRepository auditLogRepository;
 
 	@Autowired
 	private RoleRepository roleRepository;
@@ -195,6 +199,7 @@ class TaskAssignmentIntegrationTests {
 		if (ownedClass != null && ownedClass.getId() != null) {
 			courseClassRepository.deleteById(ownedClass.getId());
 		}
+		auditLogRepository.deleteAll();
 		if (extraLecturerUserId != null) {
 			lecturerRepository.deleteById(extraLecturerUserId);
 			userRepository.deleteById(extraLecturerUserId);

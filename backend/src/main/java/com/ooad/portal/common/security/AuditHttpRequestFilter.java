@@ -11,6 +11,7 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
@@ -36,16 +37,19 @@ public class AuditHttpRequestFilter extends OncePerRequestFilter {
 	private static final Pattern GRADING_PATTERN = Pattern
 			.compile("^/api/v1/(?:lecturer/assignments/([^/]+)/grades|evaluations)(?:/([^/]+))?.*$");
 
-	private final AuditLogger auditLogger;
+	private final ObjectProvider<AuditLogger> auditLoggerProvider;
 
-	public AuditHttpRequestFilter(AuditLogger auditLogger) {
-		this.auditLogger = auditLogger;
+	public AuditHttpRequestFilter(ObjectProvider<AuditLogger> auditLoggerProvider) {
+		this.auditLoggerProvider = auditLoggerProvider;
 	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
-		Optional<AuditedTarget> target = matchSensitiveTarget(request.getMethod(), request.getRequestURI());
+		AuditLogger auditLogger = auditLoggerProvider.getIfAvailable();
+		Optional<AuditedTarget> target = auditLogger == null
+				? Optional.empty()
+				: matchSensitiveTarget(request.getMethod(), request.getRequestURI());
 		if (target.isEmpty()) {
 			filterChain.doFilter(request, response);
 			return;
