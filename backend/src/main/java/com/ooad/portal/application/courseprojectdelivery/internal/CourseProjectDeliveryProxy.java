@@ -14,14 +14,17 @@ import com.ooad.portal.application.courseprojectdelivery.dto.request.OpenChannel
 import com.ooad.portal.application.courseprojectdelivery.dto.request.PostCommentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.RespondInvitationRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SubmitDeliverableRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.TransferLeaderRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateMilestoneProgressRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AcceptanceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionChannelResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupInvitationResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupMilestoneWorkspaceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
@@ -53,17 +56,20 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, 
 	private final SubmissionProgressService submissionProgressService;
 	private final DiscussionService discussionService;
 	private final ProjectEvaluationService projectEvaluationService;
+	private final SubmissionEvaluationService submissionEvaluationService;
 
 	CourseProjectDeliveryProxy(RequirementReceptionService requirementReceptionService,
 			TaskAssignmentService taskAssignmentService, GroupFormationService groupFormationService,
 			SubmissionProgressService submissionProgressService, DiscussionService discussionService,
-			ProjectEvaluationService projectEvaluationService) {
+			ProjectEvaluationService projectEvaluationService,
+			SubmissionEvaluationService submissionEvaluationService) {
 		this.requirementReceptionService = requirementReceptionService;
 		this.taskAssignmentService = taskAssignmentService;
 		this.groupFormationService = groupFormationService;
 		this.submissionProgressService = submissionProgressService;
 		this.discussionService = discussionService;
 		this.projectEvaluationService = projectEvaluationService;
+		this.submissionEvaluationService = submissionEvaluationService;
 	}
 
 	@Override
@@ -212,5 +218,15 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, 
 	@Override
 	public ExportResult exportGrades(Long lecturerUserId, Long assignmentId, ExportFormat format) {
 		return projectEvaluationService.exportGrades(lecturerUserId, assignmentId, format);
+	}
+
+	@Override
+	public List<EnterpriseSubmissionResponse> getEnterpriseSubmissions(Long userId, Long milestoneId) {
+		return submissionEvaluationService.getEnterpriseSubmissions(userId, milestoneId);
+	}
+
+	@Override
+	public AcceptanceResponse saveAcceptance(Long userId, Long submissionId, SaveAcceptanceRequest request) {
+		return submissionEvaluationService.saveAcceptance(userId, submissionId, request);
 	}
 }

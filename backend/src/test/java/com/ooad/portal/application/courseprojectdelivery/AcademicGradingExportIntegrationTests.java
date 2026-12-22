@@ -50,6 +50,7 @@ import com.ooad.portal.persistence.repository.services.NotificationRecordReposit
 import com.ooad.portal.persistence.repository.systemmonitoring.AuditLogRepository;
 import com.ooad.portal.services.filestorage.FileMetadata;
 import com.ooad.portal.services.filestorage.FilePurpose;
+import com.ooad.portal.services.notification.NotificationEventType;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -163,6 +164,9 @@ class AcademicGradingExportIntegrationTests {
 	private Long receptionId;
 	private Long assignmentAId;
 	private Long assignmentBId;
+	private Long groupId;
+	private Long submissionA1Id;
+	private Long submissionA2Id;
 	private Long milestoneA1Id;
 	private Long milestoneA2Id;
 	private Long milestoneB1Id;
@@ -247,6 +251,9 @@ class AcademicGradingExportIntegrationTests {
 			Submission sub2 = submissionRepository.save(new Submission(group, mA2, 1, f2, seededStudent, "Nộp mốc 2",
 					"uc14-idem-2-" + suffix, Instant.now()));
 
+			groupId = group.getId();
+			submissionA1Id = sub1.getId();
+			submissionA2Id = sub2.getId();
 			AcademicEvaluation eval1 = new AcademicEvaluation(sub1, seededLecturer, new BigDecimal("8.50"), "Khá tốt");
 			eval1.publish(Instant.now());
 			academicEvaluationRepository.save(eval1);
@@ -399,5 +406,40 @@ class AcademicGradingExportIntegrationTests {
 				""".formatted(email, password))).andExpect(status().isOk()).andReturn();
 		JsonNode root = objectMapper.readTree(res.getResponse().getContentAsString());
 		return root.path("data").path("accessToken").asText();
+	}
+
+	private Long submitRevision() {
+		return transactionTemplate.execute(status -> {
+			var first = submissionRepository.findById(submissionA1Id).orElseThrow();
+			return submissionRepository.save(new Submission(first.getGroup(), first.getAssignmentMilestone(), 2,
+					first.getFile(), first.getSubmittedBy(), "Revision", UUID.randomUUID().toString(), Instant.now()))
+					.getId();
+		});
+	}
+
+	@Test
+	void enterpriseReviewsOnlyLatestVersionAndUpdatesDecision() throws Exception {
+		Long revision = submitRevision();
+		String auth = "Bearer " + loginAndGetToken("enterprise@portal.local", "Portal@123");
+		String list = "/api/v1/enterprise/milestones/" + sourceMilestoneId + "/submissions";
+		mockMvc.perform(get(list).header("Authorization", auth)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.length()").value(1))
+				.andExpect(jsonPath("$.data[0].submission.id").value(revision));
+		String path = "/api/v1/enterprise/submissions/" + revision + "/acceptance";
+		mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content("{}"))
+				.andExpect(status().isBadRequest());
+		for (String decision : List.of("NEEDS_REVISION", "APPROVED")) {
+			mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content("""
+					{"status":"%s","feedback":"Review"}
+					""".formatted(decision))).andExpect(status().isOk())
+					.andExpect(jsonPath("$.data.status").value(decision));
+		}
+		mockMvc.perform(get(list).header("Authorization", auth))
+				.andExpect(jsonPath("$.data[0].acceptance.status").value("APPROVED"));
+		assertThat(notificationRecordRepository.findAll())
+				.filteredOn(n -> n.getEventType() == NotificationEventType.ACCEPTANCE_RECORDED).hasSize(2);
+		mockMvc.perform(
+				get(list).header("Authorization", "Bearer " + loginAndGetToken("student@portal.local", "Portal@123")))
+				.andExpect(status().isForbidden());
 	}
 }
