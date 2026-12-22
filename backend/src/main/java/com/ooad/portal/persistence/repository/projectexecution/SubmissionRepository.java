@@ -53,4 +53,6 @@ public interface SubmissionRepository extends JpaRepository<Submission, Long> {
 			""")
 	List<Submission> findLatestForEnterprise(@Param("milestoneId") Long milestoneId, @Param("userId") Long userId);
 
+	@EntityGraph(attributePaths = {"file", "submittedBy", "submittedBy.user"})
+	List<Submission> findByAssignmentMilestoneIdOrderByVersionNumberDesc(Long milestoneId);
 }

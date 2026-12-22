@@ -19,4 +19,7 @@ public interface MilestoneProgressRepository extends JpaRepository<MilestoneProg
 
 	@EntityGraph(attributePaths = {"updatedBy", "updatedBy.user"})
 	List<MilestoneProgress> findWithUpdaterByGroupId(Long groupId);
+
+	@EntityGraph(attributePaths = {"updatedBy", "updatedBy.user"})
+	List<MilestoneProgress> findByAssignmentMilestoneId(Long milestoneId);
 }

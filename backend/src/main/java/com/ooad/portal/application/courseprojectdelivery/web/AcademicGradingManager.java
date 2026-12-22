@@ -4,10 +4,14 @@ import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
 import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.IProjectEvaluation;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
 import com.ooad.portal.common.dto.ApiResponse;
 import com.ooad.portal.common.security.PortalUserPrincipal;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -17,6 +21,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -72,5 +77,28 @@ public class AcademicGradingManager {
 		headers.set("X-Export-Record-Count", Integer.toString(result.recordCount()));
 
 		return ResponseEntity.ok().headers(headers).body(result.content());
+	}
+
+	@GetMapping("/milestones/{milestoneId}/submissions")
+	@PreAuthorize("hasAuthority('ACADEMIC_GRADING')")
+	public ApiResponse<List<LecturerGroupResponse>> getLecturerSubmissions(
+			@AuthenticationPrincipal PortalUserPrincipal principal, @PathVariable Long milestoneId) {
+		return ApiResponse.ok("Tiến độ và bài nộp theo nhóm",
+				projectEvaluation.getLecturerSubmissions(principal.userId(), milestoneId));
+	}
+
+	@PostMapping("/submissions/{submissionId}/grade")
+	@PreAuthorize("hasAuthority('ACADEMIC_GRADING')")
+	public ApiResponse<GradeResponse> saveGrade(@AuthenticationPrincipal PortalUserPrincipal principal,
+			@PathVariable Long submissionId, @Valid @RequestBody SaveGradeRequest request) {
+		return ApiResponse.ok("Đã lưu điểm nháp",
+				projectEvaluation.saveGrade(principal.userId(), submissionId, request));
+	}
+
+	@PatchMapping("/evaluations/{evaluationId}/publish")
+	@PreAuthorize("hasAuthority('ACADEMIC_GRADING')")
+	public ApiResponse<GradeResponse> publishGrade(@AuthenticationPrincipal PortalUserPrincipal principal,
+			@PathVariable Long evaluationId) {
+		return ApiResponse.ok("Đã công bố điểm", projectEvaluation.publishGrade(principal.userId(), evaluationId));
 	}
 }

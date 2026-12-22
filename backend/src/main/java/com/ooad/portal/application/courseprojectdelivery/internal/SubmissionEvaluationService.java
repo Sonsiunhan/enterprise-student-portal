@@ -1,15 +1,26 @@
 package com.ooad.portal.application.courseprojectdelivery.internal;
 
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AcceptanceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse.ReviewedSubmission;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneProgressResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.SubmissionResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
+import com.ooad.portal.domain.classandgroup.GroupStatus;
+import com.ooad.portal.domain.evaluation.AcademicEvaluation;
 import com.ooad.portal.domain.evaluation.EnterpriseAcceptance;
 import com.ooad.portal.domain.projectexecution.Submission;
+import com.ooad.portal.persistence.repository.classandgroup.AssignmentMilestoneRepository;
 import com.ooad.portal.persistence.repository.classandgroup.StudentGroupMemberRepository;
+import com.ooad.portal.persistence.repository.classandgroup.StudentGroupRepository;
+import com.ooad.portal.persistence.repository.evaluation.AcademicEvaluationRepository;
 import com.ooad.portal.persistence.repository.evaluation.EnterpriseAcceptanceRepository;
+import com.ooad.portal.persistence.repository.projectexecution.MilestoneProgressRepository;
 import com.ooad.portal.persistence.repository.projectexecution.SubmissionRepository;
 import com.ooad.portal.persistence.repository.requirementmanagement.MilestoneRepository;
 import com.ooad.portal.services.notification.INotificationService;
@@ -28,11 +39,20 @@ class SubmissionEvaluationService {
 	private final MilestoneRepository milestones;
 	private final EnterpriseAcceptanceRepository acceptances;
 	private final StudentGroupMemberRepository members;
+	private final AssignmentMilestoneRepository assignmentMilestones;
+	private final AcademicEvaluationRepository grades;
+	private final StudentGroupRepository groups;
+	private final MilestoneProgressRepository progress;
 	private final INotificationService notifications;
 
 	SubmissionEvaluationService(SubmissionRepository submissions, MilestoneRepository milestones,
 			EnterpriseAcceptanceRepository acceptances, StudentGroupMemberRepository members,
-			INotificationService notifications) {
+			AssignmentMilestoneRepository assignmentMilestones, AcademicEvaluationRepository grades,
+			StudentGroupRepository groups, MilestoneProgressRepository progress, INotificationService notifications) {
+		this.assignmentMilestones = assignmentMilestones;
+		this.grades = grades;
+		this.groups = groups;
+		this.progress = progress;
 		this.submissions = submissions;
 		this.milestones = milestones;
 		this.acceptances = acceptances;
@@ -91,5 +111,58 @@ class SubmissionEvaluationService {
 					title + ": " + submission.getAssignmentMilestone().getTitle(), message, "SUBMISSION",
 					submission.getId()));
 		}
+	}
+
+	@Transactional(readOnly = true)
+	List<LecturerGroupResponse> getLecturerSubmissions(Long userId, Long milestoneId) {
+		var milestone = assignmentMilestones.findWithAssignmentDetailsById(milestoneId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy mốc bài tập lớp"));
+		var assignment = milestone.getAssignment();
+		requireOwner(userId, assignment.getCourseClass().getLecturer().getUserId());
+		var updates = progress.findByAssignmentMilestoneId(milestoneId).stream()
+				.collect(Collectors.toMap(p -> p.getGroup().getId(), MilestoneProgressResponse::from));
+		var scores = grades.findBySubmissionAssignmentMilestoneId(milestoneId).stream()
+				.collect(Collectors.toMap(e -> e.getSubmission().getId(), GradeResponse::from));
+		var versions = submissions.findByAssignmentMilestoneIdOrderByVersionNumberDesc(milestoneId).stream()
+				.collect(Collectors.groupingBy(s -> s.getGroup().getId(),
+						Collectors.mapping(
+								s -> new ReviewedSubmission(SubmissionResponse.from(s), scores.get(s.getId())),
+								Collectors.toList())));
+		return groups.findByAssignmentIdOrderByNameAsc(assignment.getId()).stream()
+				.filter(g -> g.getStatus() == GroupStatus.ACTIVE).map(g -> new LecturerGroupResponse(g.getId(),
+						g.getName(), updates.get(g.getId()), versions.getOrDefault(g.getId(), List.of())))
+				.toList();
+	}
+
+	@Transactional
+	GradeResponse saveGrade(Long userId, Long submissionId, SaveGradeRequest request) {
+		var submission = lockSubmission(submissionId);
+		var lecturer = submission.getAssignmentMilestone().getAssignment().getCourseClass().getLecturer();
+		requireOwner(userId, lecturer.getUserId());
+		var grade = grades.findForUpdateBySubmissionId(submissionId).map(existing -> {
+			requireOwner(userId, existing.getLecturer().getUserId());
+			if (existing.isPublished()) {
+				throw new BusinessException(ErrorCode.CONFLICT, "Không thể sửa điểm đã công bố");
+			}
+			existing.updateDraft(request.score(), request.comment());
+			return existing;
+		}).orElseGet(() -> new AcademicEvaluation(submission, lecturer, request.score(), request.comment()));
+		return GradeResponse.from(grades.save(grade));
+	}
+
+	@Transactional
+	GradeResponse publishGrade(Long userId, Long evaluationId) {
+		var grade = grades.findForPublicationById(evaluationId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy điểm đánh giá"));
+		var submission = grade.getSubmission();
+		requireOwner(userId,
+				submission.getAssignmentMilestone().getAssignment().getCourseClass().getLecturer().getUserId());
+		requireOwner(userId, grade.getLecturer().getUserId());
+		if (!grade.isPublished()) {
+			grade.publish(Instant.now());
+			notifyGroup(submission, NotificationEventType.GRADE_PUBLISHED, "Công bố điểm",
+					"Giảng viên đã công bố điểm bài nộp của nhóm.");
+		}
+		return GradeResponse.from(grade);
 	}
 }

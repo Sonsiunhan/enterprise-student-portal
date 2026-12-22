@@ -4,9 +4,12 @@ import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
 import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AcceptanceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
 import java.util.List;
 
 /**
@@ -39,4 +42,10 @@ public interface IProjectEvaluation {
 	List<EnterpriseSubmissionResponse> getEnterpriseSubmissions(Long userId, Long milestoneId);
 
 	AcceptanceResponse saveAcceptance(Long userId, Long submissionId, SaveAcceptanceRequest request);
+
+	List<LecturerGroupResponse> getLecturerSubmissions(Long userId, Long milestoneId);
+
+	GradeResponse saveGrade(Long userId, Long submissionId, SaveGradeRequest request);
+
+	GradeResponse publishGrade(Long userId, Long evaluationId);
 }
