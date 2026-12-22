@@ -481,4 +481,26 @@ class AcademicGradingExportIntegrationTests {
 		assertThat(notificationRecordRepository.findAll())
 				.filteredOn(n -> n.getEventType() == NotificationEventType.GRADE_PUBLISHED).hasSize(1);
 	}
+
+	@Test
+	void onlyGroupMembersSeePublishedResultsAndEnterpriseFeedbackByMilestone() throws Exception {
+		String auth = "Bearer " + loginAndGetToken("student@portal.local", "Portal@123");
+		String path = "/api/v1/student/groups/" + groupId + "/evaluations";
+		mockMvc.perform(get(path).header("Authorization", auth)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.length()").value(2))
+				.andExpect(jsonPath("$.data[0].milestone.id").value(milestoneA1Id))
+				.andExpect(jsonPath("$.data[0].academicResults[0].score").value(8.5))
+				.andExpect(jsonPath("$.data[0].acceptanceResults[0].status").value("APPROVED"))
+				.andExpect(jsonPath("$.data[0].acceptanceResults[0].feedback").value("Đạt yêu cầu doanh nghiệp"))
+				.andExpect(jsonPath("$.data[1].milestone.id").value(milestoneA2Id))
+				.andExpect(jsonPath("$.data[1].academicResults").isEmpty())
+				.andExpect(jsonPath("$.data[1].acceptanceResults").isEmpty());
+		Long gradeId = academicEvaluationRepository.findBySubmissionId(submissionA2Id).orElseThrow().getId();
+		mockMvc.perform(patch("/api/v1/lecturer/evaluations/{id}/publish", gradeId).header("Authorization",
+				"Bearer " + loginAndGetToken("lecturer@portal.local", "Portal@123"))).andExpect(status().isOk());
+		mockMvc.perform(get(path).header("Authorization", auth)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data[1].academicResults[0].score").value(9.5));
+		transactionTemplate.executeWithoutResult(status -> studentGroupMemberRepository.deleteByGroupId(groupId));
+		mockMvc.perform(get(path).header("Authorization", auth)).andExpect(status().isForbidden());
+	}
 }

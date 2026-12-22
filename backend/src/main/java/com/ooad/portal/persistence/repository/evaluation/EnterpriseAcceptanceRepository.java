@@ -3,6 +3,7 @@ package com.ooad.portal.persistence.repository.evaluation;
 import com.ooad.portal.domain.evaluation.EnterpriseAcceptance;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 /**
@@ -14,6 +15,7 @@ public interface EnterpriseAcceptanceRepository extends JpaRepository<Enterprise
 
 	Optional<EnterpriseAcceptance> findBySubmissionId(Long submissionId);
 
+	@EntityGraph(attributePaths = {"submission"})
 	List<EnterpriseAcceptance> findBySubmissionGroupId(Long groupId);
 
 	List<EnterpriseAcceptance> findBySubmissionAssignmentMilestoneAssignmentId(Long assignmentId);

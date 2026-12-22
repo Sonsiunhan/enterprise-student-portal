@@ -10,12 +10,13 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.Assignment
 import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneEvaluationResponse;
 import java.util.List;
 
 /**
  * Public evaluation interface exposed by
- * {@code Application.CourseProjectDelivery} for class-specific milestone
- * deadline extensions and CSV/XLSX grade summary exports (UC14, P1-06, [7]).
+ * {@code Application.CourseProjectDelivery} for enterprise acceptance, lecturer
+ * grading and student results (UC10, UC14, UC18).
  *
  * @author @Sonsiunhan
  */
@@ -48,4 +49,6 @@ public interface IProjectEvaluation {
 	GradeResponse saveGrade(Long userId, Long submissionId, SaveGradeRequest request);
 
 	GradeResponse publishGrade(Long userId, Long evaluationId);
+
+	List<MilestoneEvaluationResponse> getGroupEvaluations(Long userId, Long groupId);
 }
