@@ -442,4 +442,43 @@ class AcademicGradingExportIntegrationTests {
 				get(list).header("Authorization", "Bearer " + loginAndGetToken("student@portal.local", "Portal@123")))
 				.andExpect(status().isForbidden());
 	}
+
+	@Test
+	void lecturerGradesRevisionAndPublishesOnlyOnce() throws Exception {
+		Long revision = submitRevision();
+		String auth = "Bearer " + loginAndGetToken("lecturer@portal.local", "Portal@123");
+		String other = "Bearer " + loginAndGetToken(extraLecturerEmail, "Portal@123");
+		String list = "/api/v1/lecturer/milestones/" + milestoneA1Id + "/submissions";
+		mockMvc.perform(get(list).header("Authorization", other)).andExpect(status().isForbidden());
+		mockMvc.perform(get(list).header("Authorization", auth)).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data[0].submissions.length()").value(2))
+				.andExpect(jsonPath("$.data[0].submissions[0].submission.id").value(revision));
+		String path = "/api/v1/lecturer/submissions/" + revision + "/grade";
+		for (String score : List.of("null", "-0.01", "10.01", "9.999")) {
+			mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+					.content("{\"score\":" + score + "}")).andExpect(status().isBadRequest());
+		}
+		String body = """
+				{"score":10,"comment":"Excellent"}
+				""";
+		mockMvc.perform(post(path).header("Authorization", other).contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isForbidden());
+		mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+				.content("{\"score\":0}")).andExpect(status().isOk())
+				.andExpect(jsonPath("$.data.published").value(false));
+		Long id = academicEvaluationRepository.findBySubmissionId(revision).orElseThrow().getId();
+		mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isOk()).andExpect(jsonPath("$.data.id").value(id));
+		String publish = "/api/v1/lecturer/evaluations/" + id + "/publish";
+		mockMvc.perform(patch(publish).header("Authorization", other)).andExpect(status().isForbidden());
+		for (int i = 0; i < 2; i++) {
+			mockMvc.perform(patch(publish).header("Authorization", auth)).andExpect(status().isOk())
+					.andExpect(jsonPath("$.data.published").value(true))
+					.andExpect(jsonPath("$.data.score").value(10.0));
+		}
+		mockMvc.perform(post(path).header("Authorization", auth).contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isConflict());
+		assertThat(notificationRecordRepository.findAll())
+				.filteredOn(n -> n.getEventType() == NotificationEventType.GRADE_PUBLISHED).hasSize(1);
+	}
 }

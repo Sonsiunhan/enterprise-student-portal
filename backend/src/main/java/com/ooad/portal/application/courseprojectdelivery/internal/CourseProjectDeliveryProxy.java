@@ -15,6 +15,7 @@ import com.ooad.portal.application.courseprojectdelivery.dto.request.PostComment
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ReceiveRequirementRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.RespondInvitationRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SubmitDeliverableRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.TransferLeaderRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.UpdateAssignmentRequest;
@@ -25,9 +26,11 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.Assignment
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionChannelResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupInvitationResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupMilestoneWorkspaceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneProgressResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.StudentGroupResponse;
@@ -228,5 +231,20 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, 
 	@Override
 	public AcceptanceResponse saveAcceptance(Long userId, Long submissionId, SaveAcceptanceRequest request) {
 		return submissionEvaluationService.saveAcceptance(userId, submissionId, request);
+	}
+
+	@Override
+	public List<LecturerGroupResponse> getLecturerSubmissions(Long userId, Long milestoneId) {
+		return submissionEvaluationService.getLecturerSubmissions(userId, milestoneId);
+	}
+
+	@Override
+	public GradeResponse saveGrade(Long userId, Long submissionId, SaveGradeRequest request) {
+		return submissionEvaluationService.saveGrade(userId, submissionId, request);
+	}
+
+	@Override
+	public GradeResponse publishGrade(Long userId, Long evaluationId) {
+		return submissionEvaluationService.publishGrade(userId, evaluationId);
 	}
 }
