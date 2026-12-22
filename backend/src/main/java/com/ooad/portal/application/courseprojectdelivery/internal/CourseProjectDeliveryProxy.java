@@ -31,6 +31,7 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupInvit
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GroupMilestoneWorkspaceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerClassResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneEvaluationResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneProgressResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.RequirementReceptionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.StudentGroupResponse;
@@ -246,5 +247,10 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, 
 	@Override
 	public GradeResponse publishGrade(Long userId, Long evaluationId) {
 		return submissionEvaluationService.publishGrade(userId, evaluationId);
+	}
+
+	@Override
+	public List<MilestoneEvaluationResponse> getGroupEvaluations(Long userId, Long groupId) {
+		return submissionEvaluationService.getGroupEvaluations(userId, groupId);
 	}
 }

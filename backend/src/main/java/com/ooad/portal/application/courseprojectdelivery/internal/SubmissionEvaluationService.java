@@ -3,10 +3,12 @@ package com.ooad.portal.application.courseprojectdelivery.internal;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AcceptanceResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse.ReviewedSubmission;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneEvaluationResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneProgressResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.SubmissionResponse;
 import com.ooad.portal.common.exception.BusinessException;
@@ -28,7 +30,9 @@ import com.ooad.portal.services.notification.NotificationChannel;
 import com.ooad.portal.services.notification.NotificationCommand;
 import com.ooad.portal.services.notification.NotificationEventType;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -164,5 +168,36 @@ class SubmissionEvaluationService {
 					"Giảng viên đã công bố điểm bài nộp của nhóm.");
 		}
 		return GradeResponse.from(grade);
+	}
+
+	@Transactional(readOnly = true)
+	List<MilestoneEvaluationResponse> getGroupEvaluations(Long userId, Long groupId) {
+		if (!members.existsByGroupIdAndStudentUserId(groupId, userId)) {
+			throw new BusinessException(ErrorCode.FORBIDDEN, "Bạn không phải thành viên nhóm này");
+		}
+		var group = groups.findById(groupId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy nhóm"));
+		var academic = getAcademicResults(groupId);
+		var enterprise = getAcceptanceResults(groupId);
+		return assignmentMilestones.findByAssignmentIdOrderByOrderIndexAsc(group.getAssignment().getId()).stream()
+				.map(m -> new MilestoneEvaluationResponse(AssignmentMilestoneResponse.from(m),
+						academic.getOrDefault(m.getId(), List.of()), enterprise.getOrDefault(m.getId(), List.of())))
+				.toList();
+	}
+
+	private Map<Long, List<GradeResponse>> getAcademicResults(Long groupId) {
+		return grades.findBySubmissionGroupIdAndPublishedTrue(groupId).stream()
+				.sorted(Comparator.comparingInt((AcademicEvaluation e) -> e.getSubmission().getVersionNumber())
+						.reversed())
+				.collect(Collectors.groupingBy(e -> e.getSubmission().getAssignmentMilestone().getId(),
+						Collectors.mapping(GradeResponse::from, Collectors.toList())));
+	}
+
+	private Map<Long, List<AcceptanceResponse>> getAcceptanceResults(Long groupId) {
+		return acceptances.findBySubmissionGroupId(groupId).stream()
+				.sorted(Comparator.comparingInt((EnterpriseAcceptance e) -> e.getSubmission().getVersionNumber())
+						.reversed())
+				.collect(Collectors.groupingBy(e -> e.getSubmission().getAssignmentMilestone().getId(),
+						Collectors.mapping(AcceptanceResponse::from, Collectors.toList())));
 	}
 }
