@@ -3,7 +3,11 @@ package com.ooad.portal.application.courseprojectdelivery;
 import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
 import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.AcceptanceResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
+import com.ooad.portal.application.courseprojectdelivery.dto.response.EnterpriseSubmissionResponse;
+import java.util.List;
 
 /**
  * Public evaluation interface exposed by
@@ -31,4 +35,8 @@ public interface IProjectEvaluation {
 	 * @author @Sonsiunhan
 	 */
 	ExportResult exportGrades(Long lecturerUserId, Long assignmentId, ExportFormat format);
+
+	List<EnterpriseSubmissionResponse> getEnterpriseSubmissions(Long userId, Long milestoneId);
+
+	AcceptanceResponse saveAcceptance(Long userId, Long submissionId, SaveAcceptanceRequest request);
 }
