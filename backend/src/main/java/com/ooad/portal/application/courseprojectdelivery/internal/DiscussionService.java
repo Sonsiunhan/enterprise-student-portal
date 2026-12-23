@@ -8,6 +8,8 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.Discussion
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentEvent;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.DiscussionCommentResponse;
 import com.ooad.portal.application.courseprojectdelivery.internal.discussion.DiscussionEventProducer;
+import com.ooad.portal.common.audit.AuditEventCommand;
+import com.ooad.portal.common.audit.AuditEventPublisher;
 import com.ooad.portal.common.dto.PageResponse;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
@@ -29,6 +31,8 @@ import com.ooad.portal.persistence.repository.requirementmanagement.RequirementR
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -54,12 +58,14 @@ class DiscussionService {
 	private final StudentGroupMemberRepository memberRepository;
 	private final UserRepository userRepository;
 	private final DiscussionEventProducer eventProducer;
+	private final ObjectProvider<AuditEventPublisher> auditEventPublisherProvider;
 
+	@Autowired
 	DiscussionService(DiscussionChannelRepository channelRepository, CommentRepository commentRepository,
 			RequirementRepository requirementRepository, RequirementReceptionRepository receptionRepository,
 			AssignmentRepository assignmentRepository, StudentGroupRepository studentGroupRepository,
 			StudentGroupMemberRepository memberRepository, UserRepository userRepository,
-			DiscussionEventProducer eventProducer) {
+			DiscussionEventProducer eventProducer, ObjectProvider<AuditEventPublisher> auditEventPublisherProvider) {
 		this.channelRepository = channelRepository;
 		this.commentRepository = commentRepository;
 		this.requirementRepository = requirementRepository;
@@ -69,6 +75,16 @@ class DiscussionService {
 		this.memberRepository = memberRepository;
 		this.userRepository = userRepository;
 		this.eventProducer = eventProducer;
+		this.auditEventPublisherProvider = auditEventPublisherProvider;
+	}
+
+	DiscussionService(DiscussionChannelRepository channelRepository, CommentRepository commentRepository,
+			RequirementRepository requirementRepository, RequirementReceptionRepository receptionRepository,
+			AssignmentRepository assignmentRepository, StudentGroupRepository studentGroupRepository,
+			StudentGroupMemberRepository memberRepository, UserRepository userRepository,
+			DiscussionEventProducer eventProducer) {
+		this(channelRepository, commentRepository, requirementRepository, receptionRepository, assignmentRepository,
+				studentGroupRepository, memberRepository, userRepository, eventProducer, null);
 	}
 
 	/**
@@ -166,12 +182,21 @@ class DiscussionService {
 
 		User moderator = userRepository.findById(moderatorUserId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy tài khoản kiểm duyệt"));
-		comment.moderate(moderator, request.reason().trim(), Instant.now());
+		Instant moderatedAt = Instant.now();
+		comment.moderate(moderator, request.reason().trim(), moderatedAt);
 		Comment saved = commentRepository.save(comment);
 		DiscussionCommentResponse response = DiscussionCommentResponse.from(saved);
 
 		eventProducer.publishAfterCommit(new DiscussionCommentEvent(UUID.randomUUID().toString(),
-				DiscussionCommentEvent.EVENT_COMMENT_MODERATED, scopeChannel.getId(), response, Instant.now()));
+				DiscussionCommentEvent.EVENT_COMMENT_MODERATED, scopeChannel.getId(), response, moderatedAt));
+		AuditEventPublisher auditPublisher = auditEventPublisherProvider != null
+				? auditEventPublisherProvider.getIfAvailable()
+				: null;
+		if (auditPublisher != null) {
+			auditPublisher.recordAsync(new AuditEventCommand(moderatedAt, moderatorUserId, "COMMENT_MODERATED",
+					"COMMENT", String.valueOf(saved.getId()), "internal", 200, "SUCCESS",
+					"Moderated comment in channel " + scopeChannel.getId() + ": " + request.reason().trim()));
+		}
 		return response;
 	}
 

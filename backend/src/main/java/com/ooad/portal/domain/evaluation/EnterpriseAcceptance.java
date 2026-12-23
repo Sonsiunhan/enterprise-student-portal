@@ -15,6 +15,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.time.Instant;
 
 /**
@@ -48,6 +49,10 @@ public class EnterpriseAcceptance extends BaseEntity {
 
 	@Column(name = "evaluated_at", nullable = false)
 	private Instant evaluatedAt;
+
+	@Version
+	@Column(name = "version", nullable = false)
+	private long version;
 
 	protected EnterpriseAcceptance() {
 	}

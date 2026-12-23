@@ -13,6 +13,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import jakarta.persistence.Version;
 import java.math.BigDecimal;
 import java.time.Instant;
 
@@ -50,6 +51,10 @@ public class AcademicEvaluation extends BaseEntity {
 
 	@Column(name = "published_at")
 	private Instant publishedAt;
+
+	@Version
+	@Column(name = "version", nullable = false)
+	private long version;
 
 	protected AcademicEvaluation() {
 	}

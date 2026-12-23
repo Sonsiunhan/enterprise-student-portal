@@ -1,7 +1,7 @@
 package com.ooad.portal.common.security;
 
-import com.ooad.portal.services.audit.AuditEventCommand;
-import com.ooad.portal.services.audit.AuditLogger;
+import com.ooad.portal.common.audit.AuditEventCommand;
+import com.ooad.portal.common.audit.AuditEventPublisher;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,20 +37,24 @@ public class AuditHttpRequestFilter extends OncePerRequestFilter {
 	private static final Pattern GRADING_PATTERN = Pattern
 			.compile("^/api/v1/(?:lecturer/assignments/([^/]+)/grades|evaluations)(?:/([^/]+))?.*$");
 
-	private final ObjectProvider<AuditLogger> auditLoggerProvider;
+	private static final Pattern COMMENT_MODERATE_PATTERN = Pattern.compile("^/api/v1/comments/([^/]+)/moderate.*$");
 
-	public AuditHttpRequestFilter(ObjectProvider<AuditLogger> auditLoggerProvider) {
+	private final ObjectProvider<AuditEventPublisher> auditLoggerProvider;
+
+	public AuditHttpRequestFilter(ObjectProvider<AuditEventPublisher> auditLoggerProvider) {
 		this.auditLoggerProvider = auditLoggerProvider;
 	}
 
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
 			throws ServletException, IOException {
-		AuditLogger auditLogger = auditLoggerProvider.getIfAvailable();
+		AuditEventPublisher auditLogger = auditLoggerProvider.getIfAvailable();
+		String uri = request.getRequestURI();
 		Optional<AuditedTarget> target = auditLogger == null
 				? Optional.empty()
-				: matchSensitiveTarget(request.getMethod(), request.getRequestURI());
-		if (target.isEmpty()) {
+				: matchSensitiveTarget(request.getMethod(), uri);
+		boolean watchApiSecurity = auditLogger != null && uri != null && uri.startsWith("/api/");
+		if (target.isEmpty() && !watchApiSecurity) {
 			filterChain.doFilter(request, response);
 			return;
 		}
@@ -60,13 +64,21 @@ public class AuditHttpRequestFilter extends OncePerRequestFilter {
 		try {
 			filterChain.doFilter(request, response);
 		} finally {
-			Long actorId = actorIdBefore != null ? actorIdBefore : resolveActorId();
 			int status = response.getStatus();
-			String businessResult = resolveBusinessResult(status);
-			String details = request.getMethod() + " " + request.getRequestURI();
-			AuditedTarget matched = target.get();
-			auditLogger.recordAsync(new AuditEventCommand(Instant.now(), actorId, matched.action(),
-					matched.resourceType(), matched.resourceId(), sourceIp, status, businessResult, details));
+			if (target.isPresent()) {
+				Long actorId = actorIdBefore != null ? actorIdBefore : resolveActorId();
+				String businessResult = resolveBusinessResult(status);
+				String details = request.getMethod() + " " + uri;
+				AuditedTarget matched = target.get();
+				auditLogger.recordAsync(new AuditEventCommand(Instant.now(), actorId, matched.action(),
+						matched.resourceType(), matched.resourceId(), sourceIp, status, businessResult, details));
+			} else if (status == 401 || status == 403) {
+				Long actorId = actorIdBefore != null ? actorIdBefore : resolveActorId();
+				String action = status == 401 ? "UNAUTHENTICATED_ACCESS" : "ACCESS_DENIED";
+				String details = request.getMethod() + " " + uri;
+				auditLogger.recordAsync(new AuditEventCommand(Instant.now(), actorId, action, "SECURITY", null,
+						sourceIp, status, "DENIED", details));
+			}
 		}
 	}
 
@@ -111,6 +123,12 @@ public class AuditHttpRequestFilter extends OncePerRequestFilter {
 			Matcher submissionMatcher = SUBMISSION_PATTERN.matcher(uri);
 			if (submissionMatcher.matches()) {
 				return Optional.of(new AuditedTarget("SUBMISSION_UPLOAD", "SUBMISSION", submissionMatcher.group(1)));
+			}
+		}
+		if ("PATCH".equalsIgnoreCase(method) || "DELETE".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method)) {
+			Matcher moderateMatcher = COMMENT_MODERATE_PATTERN.matcher(uri);
+			if (moderateMatcher.matches()) {
+				return Optional.of(new AuditedTarget("COMMENT_MODERATE", "COMMENT", moderateMatcher.group(1)));
 			}
 		}
 		return Optional.empty();

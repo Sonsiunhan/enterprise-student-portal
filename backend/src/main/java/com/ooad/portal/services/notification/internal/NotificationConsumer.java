@@ -52,7 +52,7 @@ public class NotificationConsumer {
 	 *
 	 * @author @Sonsiunhan
 	 */
-	@KafkaListener(topics = "${app.notification.kafka.topic:notification.events}", groupId = "${spring.kafka.consumer.group-id:portal-notification-worker}", autoStartup = "${app.notification.kafka.enabled:true}")
+	@KafkaListener(topics = "${app.notification.kafka.topic:notification.events}", groupId = "${app.notification.kafka.group-id:portal-notification-worker}", autoStartup = "${app.notification.kafka.enabled:true}")
 	public void onKafkaMessage(String payload) {
 		try {
 			NotificationEvent event = objectMapper.readValue(payload, NotificationEvent.class);

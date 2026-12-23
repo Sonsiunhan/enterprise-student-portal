@@ -68,8 +68,19 @@ class AuthenticationService {
 		}
 
 		if (!passwordEncoder.matches(request.password(), user.getPasswordHash())) {
-			user.recordFailedLogin(now);
-			userRepository.save(user);
+			if (user.getId() != null) {
+				int updated = userRepository.incrementFailedLoginAtomically(user.getId(),
+						User.MAX_FAILED_LOGIN_ATTEMPTS, now.plus(User.LOCKOUT_DURATION));
+				if (updated > 0) {
+					user = userRepository.findById(user.getId()).orElse(user);
+				} else {
+					user.recordFailedLogin(now);
+					userRepository.save(user);
+				}
+			} else {
+				user.recordFailedLogin(now);
+				userRepository.save(user);
+			}
 			if (user.isLocked(now)) {
 				throw new BusinessException(ErrorCode.ACCOUNT_LOCKED,
 						"Đăng nhập sai 5 lần liên tiếp. Tài khoản bị khóa tạm 15 phút");

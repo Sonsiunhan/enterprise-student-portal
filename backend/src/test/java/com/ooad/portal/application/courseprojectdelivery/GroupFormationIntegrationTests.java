@@ -32,6 +32,7 @@ import com.ooad.portal.persistence.repository.classandgroup.StudentGroupMemberRe
 import com.ooad.portal.persistence.repository.classandgroup.StudentGroupRepository;
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementReceptionRepository;
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementRepository;
+import com.ooad.portal.persistence.repository.systemmonitoring.AuditLogRepository;
 import com.ooad.portal.services.notification.NotificationEventType;
 import com.ooad.portal.services.notification.internal.broker.InMemoryNotificationEventBroker;
 import java.time.Instant;
@@ -72,6 +73,9 @@ class GroupFormationIntegrationTests {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private AuditLogRepository auditLogRepository;
 
 	@Autowired
 	private RoleRepository roleRepository;
@@ -193,6 +197,7 @@ class GroupFormationIntegrationTests {
 			courseClassRepository.deleteById(courseClass.getId());
 		}
 		notificationRecordRepository.deleteAll();
+		auditLogRepository.deleteAll();
 		for (Long uid : extraStudentIds) {
 			studentRepository.deleteById(uid);
 			userRepository.deleteById(uid);

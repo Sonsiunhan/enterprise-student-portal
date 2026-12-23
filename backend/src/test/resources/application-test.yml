@@ -32,6 +32,7 @@ app:
       enabled: false
       topic: notification.events
       dlq-topic: notification.dlq
+      group-id: portal-notification-worker
     retry:
       enabled: false
       max-attempts: 3
@@ -42,6 +43,7 @@ app:
     kafka:
       enabled: false
       topic: discussion.comments
+      group-id: portal-discussion-test
   monitoring:
     audit:
       async-enabled: true
@@ -50,4 +52,9 @@ app:
       interval-ms: 28800000
       format: CSV
       max-rows: 50000
+  academic-sync:
+    kafka:
+      enabled: false
+      topic: academic.sync.jobs
+      group-id: portal-academic-sync-worker
 

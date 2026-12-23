@@ -55,6 +55,7 @@ app:
       enabled: ${NOTIFICATION_KAFKA_ENABLED:true}
       topic: ${KAFKA_NOTIFICATION_TOPIC:notification.events}
       dlq-topic: ${KAFKA_NOTIFICATION_DLQ_TOPIC:notification.dlq}
+      group-id: ${KAFKA_NOTIFICATION_GROUP_ID:portal-notification-worker}
     retry:
       enabled: ${NOTIFICATION_RETRY_ENABLED:true}
       max-attempts: ${NOTIFICATION_RETRY_MAX_ATTEMPTS:3}
@@ -65,6 +66,7 @@ app:
     kafka:
       enabled: ${DISCUSSION_KAFKA_ENABLED:true}
       topic: ${KAFKA_DISCUSSION_TOPIC:discussion.comments}
+      group-id: ${KAFKA_DISCUSSION_GROUP_ID:portal-discussion-${HOSTNAME:local}}
   monitoring:
     audit:
       async-enabled: ${MONITORING_AUDIT_ASYNC_ENABLED:true}
@@ -73,4 +75,9 @@ app:
       interval-ms: ${MONITORING_EXPORT_INTERVAL_MS:28800000}
       format: ${MONITORING_EXPORT_FORMAT:CSV}
       max-rows: ${MONITORING_EXPORT_MAX_ROWS:50000}
+  academic-sync:
+    kafka:
+      enabled: ${ACADEMIC_SYNC_KAFKA_ENABLED:true}
+      topic: ${KAFKA_ACADEMIC_SYNC_TOPIC:academic.sync.jobs}
+      group-id: ${KAFKA_ACADEMIC_SYNC_GROUP_ID:portal-academic-sync-worker}
 
