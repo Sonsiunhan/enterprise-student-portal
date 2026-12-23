@@ -9,6 +9,12 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { TaskCard } from "../assignments/tasks";
 import { GroupCard, Detail } from "./detail";
+import {
+  Membership,
+  ConfirmChange,
+  type Change,
+  type Feedback,
+} from "./membership";
 import { Resource } from "./resource";
 import { CreateGroup, Invite } from "./forms";
 import {
@@ -27,19 +33,39 @@ const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 export function StudentWorkspace({ section }: { section: Section }) {
   const { user, hasPermission } = useAuth();
   const [revision, setRevision] = useState(0);
+  const [feedback, setFeedback] = useState<Feedback>();
+  function refresh(result?: Feedback) {
+    setFeedback(result);
+    setRevision((n) => n + 1);
+  }
   if (!user || user.role !== "STUDENT" || !hasPermission("GROUP_MANAGE"))
     return <EmptyState title="Bạn không có quyền quản lý nhóm sinh viên." />;
   return (
-    <Resource<Group[]> key={user.id + "-" + revision} path="/groups/my">
-      {(groups) => (
-        <Board
-          section={section}
-          initial={groups}
-          userId={user.id}
-          reload={() => setRevision((n) => n + 1)}
-        />
+    <>
+      {feedback && (
+        <p
+          role={feedback.error ? "alert" : "status"}
+          className={
+            feedback.error
+              ? "mb-4 rounded-xl bg-surface p-4 text-red-700"
+              : "mb-4 rounded-xl bg-primary-soft p-4"
+          }
+        >
+          {feedback.text}
+        </p>
       )}
-    </Resource>
+      <Resource<Group[]> key={user.id + "-" + revision} path="/groups/my">
+        {(groups) => (
+          <Board
+            section={section}
+            initial={groups}
+            userId={user.id}
+            reload={refresh}
+            clearFeedback={() => setFeedback(undefined)}
+          />
+        )}
+      </Resource>
+    </>
   );
 }
 function Board({
@@ -47,15 +73,18 @@ function Board({
   initial,
   userId,
   reload,
+  clearFeedback,
 }: {
   section: Section;
   initial: Group[];
   userId: number;
-  reload: () => void;
+  reload: (feedback?: Feedback) => void;
+  clearFeedback: () => void;
 }) {
   const [groups, setGroups] = useState(initial);
   const [received, setReceived] = useState<Invitation[]>();
   const [failure, setFailure] = useState("");
+  const [change, setChange] = useState<Change>();
   const [action, setAction] = useState<Action>();
   const [detail, setDetail] = useState<Group>();
   const [opening, setOpening] = useState<number>();
@@ -75,14 +104,33 @@ function Board({
         if (active) setFailure(message(e));
       }
     );
-    const timer = setInterval(() => setNow(Date.now()), 30000);
+
     return () => {
       active = false;
-      clearInterval(timer);
     };
   }, []);
   const tasks = section === "assignments";
-  const pending = received?.filter((i) => Date.parse(i.expiresAt) > now) ?? [];
+  const pending =
+    received?.filter(
+      (i) =>
+        i.invitedStudentId === userId &&
+        (!i.status || i.status === "INVITATION_PENDING") &&
+        Date.parse(i.expiresAt) > now
+    ) ?? [];
+  useEffect(() => {
+    const earliest = Math.min(
+      ...(received ?? [])
+        .concat(detail?.pendingInvitations ?? [])
+        .map((i) => Date.parse(i.expiresAt))
+        .filter((time) => time > now)
+    );
+    if (!Number.isFinite(earliest)) return;
+    const timer = setTimeout(
+      () => setNow(Date.now()),
+      Math.min(2147483647, Math.max(0, earliest - Date.now()))
+    );
+    return () => clearTimeout(timer);
+  }, [received, detail, now]);
   const available = pending.filter(
     (i) =>
       !groups.some(
@@ -93,6 +141,8 @@ function Board({
     new Map(available.map((i) => [i.assignmentId, i])).values()
   );
   function update(group: Group, msg: string) {
+    clearFeedback();
+    setChange(undefined);
     setGroups((list) => [group, ...list.filter((g) => g.id !== group.id)]);
     setAction(undefined);
     setOpenError(undefined);
@@ -121,8 +171,8 @@ function Board({
       + Tạo nhóm mới
     </Button>
   );
-  return (
-    <div className="space-y-5">
+  const content = (
+    <div inert={!!change} className="space-y-5">
       <PageHeader
         stats={
           !tasks && !detail
@@ -156,12 +206,20 @@ function Board({
         </p>
       )}
       {detail ? (
-        <Detail
-          group={detail}
-          userId={userId}
-          now={now}
-          invite={() => invite(detail)}
-        />
+        <>
+          <Detail
+            group={detail}
+            userId={userId}
+            now={now}
+            invite={() => invite(detail)}
+          />
+          <Membership
+            key={detail.id}
+            group={detail}
+            userId={userId}
+            request={setChange}
+          />
+        </>
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -173,7 +231,7 @@ function Board({
               variant="outline"
               size="sm"
               disabled={!!opening}
-              onClick={reload}
+              onClick={() => reload()}
             >
               Làm mới
             </Button>
@@ -225,7 +283,7 @@ function Board({
               className="rounded-xl bg-surface p-4 text-red-700"
             >
               Không tải được lời mời. {failure}{" "}
-              <Button variant="outline" onClick={reload}>
+              <Button variant="outline" onClick={() => reload()}>
                 Thử lại
               </Button>
             </div>
@@ -292,6 +350,39 @@ function Board({
                       </p>
                       <p>Người mời · {i.invitedByName}</p>
                       <p>Hết hạn · {dateLabel(i.expiresAt)}</p>
+                      <div className="flex flex-wrap gap-2 pt-2">
+                        {available.includes(i) ? (
+                          <Button
+                            size="sm"
+                            disabled={!!opening}
+                            onClick={() =>
+                              setChange({
+                                kind: "respond",
+                                invitation: i,
+                                decision: "ACCEPTED",
+                              })
+                            }
+                          >
+                            Chấp nhận
+                          </Button>
+                        ) : (
+                          <p>Bạn đã có nhóm trong bài tập này.</p>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={!!opening}
+                          onClick={() =>
+                            setChange({
+                              kind: "respond",
+                              invitation: i,
+                              decision: "DECLINED",
+                            })
+                          }
+                        >
+                          Từ chối
+                        </Button>
+                      </div>
                     </Card>
                   ))}
                 </div>
@@ -319,5 +410,19 @@ function Board({
         />
       )}
     </div>
+  );
+  return (
+    <>
+      {content}
+      {change && (
+        <ConfirmChange
+          change={change}
+          groups={groups}
+          close={() => setChange(undefined)}
+          refresh={reload}
+          transferred={update}
+        />
+      )}
+    </>
   );
 }
