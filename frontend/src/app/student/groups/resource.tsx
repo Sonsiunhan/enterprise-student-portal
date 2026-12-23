@@ -59,7 +59,7 @@ function Request<T>({
         className="flex flex-wrap items-center gap-3 rounded-xl bg-surface p-4 text-sm text-red-700"
         role="alert"
       >
-        {result.error}
+        Không tải được dữ liệu. {result.error}
         <Button variant="outline" size="sm" onClick={retry}>
           Thử lại
         </Button>

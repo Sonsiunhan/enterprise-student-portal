@@ -9,6 +9,7 @@ export interface Invitation extends AssignmentRef {
   id: number;
   groupId: number;
   groupName: string;
+  status?: "INVITATION_PENDING" | "ACCEPTED" | "DECLINED" | "EXPIRED";
   invitedStudentId: number;
   invitedStudentName: string;
   invitedStudentCode: string;
