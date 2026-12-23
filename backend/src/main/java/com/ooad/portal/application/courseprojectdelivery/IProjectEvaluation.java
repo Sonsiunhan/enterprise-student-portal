@@ -1,7 +1,5 @@
 package com.ooad.portal.application.courseprojectdelivery;
 
-import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
-import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveAcceptanceRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.SaveGradeRequest;
@@ -11,6 +9,8 @@ import com.ooad.portal.application.courseprojectdelivery.dto.response.Enterprise
 import com.ooad.portal.application.courseprojectdelivery.dto.response.GradeResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.LecturerGroupResponse;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.MilestoneEvaluationResponse;
+import com.ooad.portal.common.dto.ExportFormat;
+import com.ooad.portal.common.dto.ExportResult;
 import java.util.List;
 
 /**

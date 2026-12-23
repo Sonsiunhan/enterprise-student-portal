@@ -7,10 +7,10 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ooad.portal.application.auditandmonitoring.dto.request.ExportFormat;
-import com.ooad.portal.application.auditandmonitoring.dto.response.ExportResult;
 import com.ooad.portal.application.courseprojectdelivery.dto.request.ExtendMilestoneDeadlineRequest;
 import com.ooad.portal.application.courseprojectdelivery.dto.response.AssignmentMilestoneResponse;
+import com.ooad.portal.common.dto.ExportFormat;
+import com.ooad.portal.common.dto.ExportResult;
 import com.ooad.portal.common.exception.BusinessException;
 import com.ooad.portal.common.exception.ErrorCode;
 import com.ooad.portal.domain.accountmanagement.AccountStatus;

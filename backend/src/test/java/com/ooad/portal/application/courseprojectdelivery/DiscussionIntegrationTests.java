@@ -37,6 +37,7 @@ import com.ooad.portal.persistence.repository.communication.CommentRepository;
 import com.ooad.portal.persistence.repository.communication.DiscussionChannelRepository;
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementReceptionRepository;
 import com.ooad.portal.persistence.repository.requirementmanagement.RequirementRepository;
+import com.ooad.portal.persistence.repository.systemmonitoring.AuditLogRepository;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
@@ -73,6 +74,9 @@ class DiscussionIntegrationTests {
 
 	@Autowired
 	private UserRepository userRepository;
+
+	@Autowired
+	private AuditLogRepository auditLogRepository;
 
 	@Autowired
 	private RoleRepository roleRepository;
@@ -187,6 +191,7 @@ class DiscussionIntegrationTests {
 			courseClassRepository.deleteById(courseClass.getId());
 		}
 		if (extraStudentId != null) {
+			auditLogRepository.deleteAll();
 			studentRepository.deleteById(extraStudentId);
 			userRepository.deleteById(extraStudentId);
 		}
