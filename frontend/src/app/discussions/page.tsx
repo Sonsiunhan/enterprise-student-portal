@@ -6,7 +6,11 @@ import { ApiClientError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
-import { InputField, SelectField } from "@/components/ui/form-field";
+import {
+  InputField,
+  SelectField,
+  TextareaField,
+} from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
 import {
   formatCommentTime,
@@ -15,6 +19,7 @@ import {
   getChannelTypeLabel,
   loadSuggestedTargets,
   mergeCommentsOrdered,
+  moderateChannelComment,
   openDiscussionChannel,
   postChannelComment,
   ROLE_LABELS,
@@ -23,6 +28,7 @@ import {
   type DiscussionComment,
   type SuggestedChannelTarget,
 } from "./discussions";
+import { subscribeChannelRealtime, type RealtimeStatus } from "./stomp-client";
 
 export default function DiscussionsPage() {
   const { user } = useAuth();
@@ -44,9 +50,23 @@ export default function DiscussionsPage() {
 
   const [comments, setComments] = useState<DiscussionComment[]>([]);
   const [loadingComments, setLoadingComments] = useState(false);
+  const [realtimeStatus, setRealtimeStatus] =
+    useState<RealtimeStatus>("disconnected");
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
+  const [moderatingComment, setModeratingComment] =
+    useState<DiscussionComment | null>(null);
+  const [moderationReason, setModerationReason] = useState("");
+  const [moderationError, setModerationError] = useState("");
+  const [moderatingBusy, setModeratingBusy] = useState(false);
   const [error, setError] = useState("");
+
+  const canModerate = Boolean(
+    user &&
+    (user.role === "ADMIN" ||
+      user.role === "LECTURER" ||
+      user.permissions.includes("DISCUSSION_MODERATE"))
+  );
 
   useEffect(() => {
     if (!userRole) return;
@@ -91,6 +111,19 @@ export default function DiscussionsPage() {
     return () => {
       active = false;
     };
+  }, [activeChannelId]);
+
+  useEffect(() => {
+    if (activeChannelId === null) return;
+    return subscribeChannelRealtime({
+      channelId: activeChannelId,
+      onEvent: (event) => {
+        if (event.channelId === activeChannelId && event.comment) {
+          setComments((prev) => mergeCommentsOrdered(prev, [event.comment]));
+        }
+      },
+      onStatusChange: setRealtimeStatus,
+    });
   }, [activeChannelId]);
 
   async function handleOpenChannel(type: ChannelType, targetId: number) {
@@ -146,6 +179,37 @@ export default function DiscussionsPage() {
       );
     } finally {
       setSending(false);
+    }
+  }
+
+  async function handleConfirmModerate(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!moderatingComment || moderatingBusy) return;
+    const reason = moderationReason.trim();
+    if (!reason) {
+      setModerationError("Vui lòng nhập lý do kiểm duyệt.");
+      return;
+    }
+
+    setModeratingBusy(true);
+    setModerationError("");
+    setError("");
+    try {
+      const updated = await moderateChannelComment(
+        moderatingComment.id,
+        reason
+      );
+      setComments((prev) => mergeCommentsOrdered(prev, [updated]));
+      setModeratingComment(null);
+      setModerationReason("");
+    } catch (err) {
+      setModerationError(
+        err instanceof ApiClientError
+          ? err.message
+          : "Không thể ẩn bình luận. Vui lòng thử lại."
+      );
+    } finally {
+      setModeratingBusy(false);
     }
   }
 
@@ -292,9 +356,35 @@ export default function DiscussionsPage() {
               <CardHeader
                 title={activeChannel.title}
                 action={
-                  <span className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-ocean-dark">
-                    {getChannelTypeLabel(activeChannel.channelType)}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                        realtimeStatus === "connected"
+                          ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                          : realtimeStatus === "connecting"
+                            ? "border-amber-200 bg-amber-50 text-amber-800"
+                            : "border-border bg-surface-muted text-muted"
+                      }`}
+                    >
+                      <span
+                        className={`size-1.5 rounded-full ${
+                          realtimeStatus === "connected"
+                            ? "bg-emerald-500"
+                            : realtimeStatus === "connecting"
+                              ? "bg-amber-500"
+                              : "bg-slate-400"
+                        }`}
+                      />
+                      {realtimeStatus === "connected"
+                        ? "Trực tuyến"
+                        : realtimeStatus === "connecting"
+                          ? "Đang kết nối"
+                          : "Ngoại tuyến"}
+                    </span>
+                    <span className="inline-flex rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-ocean-dark">
+                      {getChannelTypeLabel(activeChannel.channelType)}
+                    </span>
+                  </div>
                 }
               />
 
@@ -337,9 +427,24 @@ export default function DiscussionsPage() {
                                 </span>
                               )}
                             </div>
-                            <time className="text-muted">
-                              {formatCommentTime(comment.createdAt)}
-                            </time>
+                            <div className="flex items-center gap-2">
+                              <time className="text-muted">
+                                {formatCommentTime(comment.createdAt)}
+                              </time>
+                              {canModerate && !comment.deleted && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setModeratingComment(comment);
+                                    setModerationReason("");
+                                    setModerationError("");
+                                  }}
+                                  className="rounded-full border border-red-200 bg-red-50 px-2.5 py-0.5 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-100"
+                                >
+                                  Ẩn bình luận
+                                </button>
+                              )}
+                            </div>
                           </div>
 
                           <p
@@ -351,6 +456,11 @@ export default function DiscussionsPage() {
                           >
                             {comment.content}
                           </p>
+                          {comment.deleted && comment.moderationReason && (
+                            <p className="mt-1 text-xs text-muted">
+                              Lý do kiểm duyệt: {comment.moderationReason}
+                            </p>
+                          )}
                         </article>
                       );
                     })
@@ -383,6 +493,56 @@ export default function DiscussionsPage() {
           )}
         </Card>
       </div>
+
+      {moderatingComment && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kiểm duyệt ẩn bình luận"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4"
+        >
+          <form
+            noValidate
+            onSubmit={handleConfirmModerate}
+            className="w-full max-w-md space-y-4 rounded-xl border border-border bg-surface p-6 shadow-lg"
+          >
+            <h3 className="text-base font-semibold text-foreground">
+              Ẩn bình luận vi phạm
+            </h3>
+            <p className="rounded-lg bg-surface-muted px-3 py-2 text-xs text-muted">
+              {moderatingComment.authorName}: &ldquo;{moderatingComment.content}
+              &rdquo;
+            </p>
+            <TextareaField
+              id="moderationReason"
+              label="Lý do kiểm duyệt"
+              required
+              rows={3}
+              maxLength={500}
+              placeholder="Nhập lý do ẩn bình luận..."
+              value={moderationReason}
+              onChange={(e) => {
+                setModerationReason(e.target.value);
+                if (moderationError) setModerationError("");
+              }}
+              error={moderationError}
+            />
+            <div className="flex justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={moderatingBusy}
+                onClick={() => setModeratingComment(null)}
+              >
+                Hủy bỏ
+              </Button>
+              <Button type="submit" variant="danger" loading={moderatingBusy}>
+                Xác nhận ẩn
+              </Button>
+            </div>
+          </form>
+        </div>
+      )}
     </div>
   );
 }
