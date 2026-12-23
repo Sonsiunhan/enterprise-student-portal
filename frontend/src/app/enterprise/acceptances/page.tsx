@@ -8,12 +8,14 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { SelectField } from "@/components/ui/form-field";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { AcceptanceDrawer } from "./acceptance-drawer";
 import {
   formatDateTime,
   formatFileSize,
   getMilestoneSubmissions,
   listMyRequirementsForAcceptance,
   requestSubmissionDownloadUrl,
+  type AcceptanceDetail,
   type EnterpriseSubmissionItem,
   type RequirementSummary,
 } from "./acceptances";
@@ -29,6 +31,10 @@ export default function EnterpriseAcceptancesPage() {
   );
   const [loadingSubs, setLoadingSubs] = useState(false);
   const [downloadingId, setDownloadingId] = useState<number | null>(null);
+  const [activeItem, setActiveItem] = useState<EnterpriseSubmissionItem | null>(
+    null
+  );
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -149,6 +155,21 @@ export default function EnterpriseAcceptancesPage() {
     }
   }
 
+  function handleAcceptanceSaved(
+    submissionId: number,
+    saved: AcceptanceDetail
+  ) {
+    setSubmissions((prev) =>
+      prev.map((item) =>
+        item.submission.id === submissionId
+          ? { ...item, acceptance: saved }
+          : item
+      )
+    );
+    setNotice("Đã lưu kết quả nghiệm thu và gửi thông báo cho nhóm sinh viên.");
+    setActiveItem(null);
+  }
+
   const evaluatedCount = submissions.filter(
     (s) => s.acceptance !== null
   ).length;
@@ -203,6 +224,15 @@ export default function EnterpriseAcceptancesPage() {
           </SelectField>
         </CardContent>
       </Card>
+
+      {notice && (
+        <p
+          role="status"
+          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
+        >
+          {notice}
+        </p>
+      )}
 
       {error && (
         <p
@@ -282,11 +312,18 @@ export default function EnterpriseAcceptancesPage() {
                     </p>
                   )}
 
-                  {acceptance?.feedback && (
-                    <p className="rounded-lg bg-primary-soft/60 px-3 py-2 text-xs text-ocean-dark">
-                      <span className="font-semibold">Góp ý đã lưu:</span>{" "}
-                      {acceptance.feedback}
-                    </p>
+                  {acceptance && (
+                    <div className="rounded-lg bg-primary-soft/60 px-3 py-2 text-xs text-ocean-dark">
+                      <p className="font-semibold">
+                        Kết quả nghiệm thu (
+                        {formatDateTime(acceptance.evaluatedAt)})
+                      </p>
+                      {acceptance.feedback && (
+                        <p className="mt-0.5 text-foreground">
+                          {acceptance.feedback}
+                        </p>
+                      )}
+                    </div>
                   )}
 
                   <div className="mt-auto flex flex-wrap items-center justify-end gap-2 border-t border-border/70 pt-3">
@@ -298,12 +335,26 @@ export default function EnterpriseAcceptancesPage() {
                     >
                       Tải tệp sản phẩm
                     </Button>
+                    <Button
+                      variant="primary"
+                      className="h-8 px-4 text-xs"
+                      onClick={() => setActiveItem(item)}
+                    >
+                      {acceptance ? "Cập nhật nghiệm thu" : "Nghiệm thu"}
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
             );
           })}
         </div>
+      )}
+      {activeItem && (
+        <AcceptanceDrawer
+          item={activeItem}
+          onClose={() => setActiveItem(null)}
+          onSaved={handleAcceptanceSaved}
+        />
       )}
     </div>
   );

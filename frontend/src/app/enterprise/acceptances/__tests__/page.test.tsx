@@ -88,4 +88,91 @@ describe("EnterpriseAcceptancesPage (MANH-04 / UC10)", () => {
       );
     });
   });
+
+  it("opens acceptance drawer and saves practical feedback and status (MANH-05)", async () => {
+    vi.spyOn(apiClient, "get")
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 1,
+            title: "Hệ thống đối soát AI",
+            domainTag: "AI",
+            status: "PUBLISHED",
+            milestones: [
+              {
+                id: 10,
+                title: "Mốc 1",
+                deliverableDescription: "SRS",
+                orderIndex: 1,
+                dueOffsetDays: 14,
+              },
+            ],
+          },
+        ],
+        page: 0,
+        size: 100,
+        totalElements: 1,
+        totalPages: 1,
+        hasNext: false,
+      })
+      .mockResolvedValueOnce([
+        {
+          groupName: "Nhóm 4 - OOAD",
+          submission: {
+            id: 501,
+            groupId: 20,
+            assignmentMilestoneId: 30,
+            versionNumber: 2,
+            fileId: 88,
+            originalFilename: "san-pham-v2.zip",
+            contentType: "application/zip",
+            sizeBytes: 204800,
+            sha256Hash: "abcdef1234567890abcdef",
+            submittedByUserId: 5,
+            submittedByName: "Nguyễn Văn SV",
+            note: "Bản nộp v2",
+            submittedAt: "2026-12-23T10:00:00Z",
+          },
+          acceptance: null,
+        },
+      ]);
+
+    const postSpy = vi.spyOn(apiClient, "post").mockResolvedValueOnce({
+      id: 77,
+      submissionId: 501,
+      versionNumber: 2,
+      status: "NEEDS_REVISION",
+      feedback: "Bổ sung hướng dẫn chạy thử.",
+      evaluatedAt: "2026-12-23T11:00:00Z",
+    });
+
+    render(<Page />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Nghiệm thu" }));
+    expect(await screen.findByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText("Cần chỉnh sửa"));
+    fireEvent.change(
+      screen.getByLabelText(
+        (s) => s.replace("*", "").trim() === "Góp ý thực tiễn"
+      ),
+      { target: { value: "Bổ sung hướng dẫn chạy thử." } }
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Lưu nghiệm thu" }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith(
+        "/enterprise/submissions/501/acceptance",
+        {
+          status: "NEEDS_REVISION",
+          feedback: "Bổ sung hướng dẫn chạy thử.",
+        }
+      );
+      expect(screen.getByText("Cần chỉnh sửa")).toBeInTheDocument();
+      expect(
+        screen.getByText("Bổ sung hướng dẫn chạy thử.")
+      ).toBeInTheDocument();
+    });
+  });
 });
