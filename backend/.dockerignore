@@ -1,9 +1,5 @@
 target/
-.git/
-.gitignore
+.idea/
+*.iml
 .env
 .env.*
-!.env.example
-*.log
-.idea/
-.vscode/

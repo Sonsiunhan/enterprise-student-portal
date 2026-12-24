@@ -1,22 +1,24 @@
-# Stage 1: Build JAR
-FROM maven:3.9-eclipse-temurin-21-alpine AS builder
-WORKDIR /app
+# syntax=docker/dockerfile:1.7
+# Stage 1: Build Spring Boot executable JAR (with BuildKit Maven cache)
+FROM maven:3.9.9-eclipse-temurin-21 AS builder
+WORKDIR /build
 
 COPY pom.xml .
-RUN mvn -B dependency:go-offline
-
 COPY src ./src
-RUN mvn -B package -DskipTests
+RUN --mount=type=cache,target=/root/.m2 \
+    mvn -B -DskipTests package
 
-# Stage 2: Runtime image
-FROM eclipse-temurin:21-jre-alpine AS runner
+# Stage 2: Minimal production JRE runtime
+FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 
-RUN addgroup -S spring && adduser -S spring -G spring
-USER spring:spring
+RUN apk add --no-cache curl \
+    && addgroup -S portal && adduser -S portal -G portal
 
-COPY --from=builder /app/target/*.jar app.jar
+COPY --from=builder /build/target/*.jar /app/app.jar
+RUN chown portal:portal /app/app.jar
 
+USER portal
 EXPOSE 8080
 
-ENTRYPOINT ["java", "-jar", "/app/app.jar"]
+ENTRYPOINT ["java", "-XX:+UseContainerSupport", "-XX:MaxRAMPercentage=75.0", "-jar", "/app/app.jar"]

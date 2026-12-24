@@ -29,7 +29,7 @@ public class DiscussionEventConsumer {
 		this.objectMapper = objectMapper;
 	}
 
-	@KafkaListener(topics = "${app.discussion.kafka.topic:discussion.comments}", groupId = "${app.discussion.kafka.group-id:portal-discussion-local}", autoStartup = "${app.discussion.kafka.enabled:true}")
+	@KafkaListener(topics = "${app.discussion.kafka.topic:discussion.comments}", groupId = "${app.discussion.kafka.group-id:portal-discussion-local}", autoStartup = "${app.discussion.kafka.consumer-enabled:${app.discussion.kafka.enabled:true}}")
 	public void onKafkaMessage(String payload) {
 		try {
 			DiscussionCommentEvent event = objectMapper.readValue(payload, DiscussionCommentEvent.class);

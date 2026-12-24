@@ -62,9 +62,10 @@ public class SecurityConfig {
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 		http.csrf(AbstractHttpConfigurer::disable).cors(cors -> cors.configurationSource(corsConfigurationSource()))
-				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+				.sessionManagement(session -> session
+						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/api/v1/health", "/actuator/health", "/api/v1/auth/login",
+						.requestMatchers("/api/v1/health", "/actuator/health", "/actuator/info", "/api/v1/auth/login",
 								"/api/v1/enterprises/register", "/ws/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/v1/files/presign-upload",

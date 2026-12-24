@@ -152,7 +152,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async (): Promise<void> => {
     try {
       if (getAccessToken()) {
-        await apiClient.post<void>("/auth/logout");
+        await Promise.race([
+          apiClient.post<void>("/auth/logout"),
+          new Promise<void>((resolve) => setTimeout(resolve, 1500)),
+        ]);
       }
     } catch {
       // Clear local session even if backend is unreachable

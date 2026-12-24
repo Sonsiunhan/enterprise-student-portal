@@ -36,7 +36,7 @@ describe("RoleGuard", () => {
     replaceMock.mockReset();
   });
 
-  it("redirects unauthenticated users to /login", async () => {
+  it("redirects unauthenticated users to /login and provides a direct login button", async () => {
     mockAuthState = createAuthState({ user: null, isLoading: false });
 
     render(
@@ -46,6 +46,9 @@ describe("RoleGuard", () => {
     );
 
     expect(screen.queryByText("Admin Content")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Đăng nhập ngay" })
+    ).toHaveAttribute("href", "/login");
     await waitFor(() => {
       expect(replaceMock).toHaveBeenCalledWith("/login");
     });

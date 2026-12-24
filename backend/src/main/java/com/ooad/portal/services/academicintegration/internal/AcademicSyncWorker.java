@@ -68,7 +68,7 @@ public class AcademicSyncWorker {
 	 *
 	 * @author @Sonsiunhan
 	 */
-	@KafkaListener(topics = "${app.academic-sync.kafka.topic:academic.sync.jobs}", groupId = "${app.academic-sync.kafka.group-id:portal-academic-sync-worker}", autoStartup = "${app.academic-sync.kafka.enabled:true}")
+	@KafkaListener(topics = "${app.academic-sync.kafka.topic:academic.sync.jobs}", groupId = "${app.academic-sync.kafka.group-id:portal-academic-sync-worker}", autoStartup = "${app.academic-sync.kafka.consumer-enabled:${app.academic-sync.kafka.enabled:true}}")
 	public void onSyncJobMessage(String payload) {
 		AcademicSyncJobEvent event;
 		try {

@@ -39,12 +39,18 @@ public class MinioObjectStorageClient implements ObjectStorageClient {
 
 	private final MinioProperties properties;
 	private final MinioClient minioClient;
+	private final MinioClient presignClient;
 	private volatile boolean bucketReady;
 
 	public MinioObjectStorageClient(MinioProperties properties) {
 		this.properties = properties;
 		this.minioClient = MinioClient.builder().endpoint(properties.endpoint())
 				.credentials(properties.accessKey(), properties.secretKey()).build();
+		String publicEndpoint = properties.resolvedPublicEndpoint();
+		this.presignClient = publicEndpoint.equals(properties.endpoint())
+				? this.minioClient
+				: MinioClient.builder().endpoint(publicEndpoint).region("us-east-1")
+						.credentials(properties.accessKey(), properties.secretKey()).build();
 	}
 
 	@Override
@@ -96,7 +102,7 @@ public class MinioObjectStorageClient implements ObjectStorageClient {
 	public String generatePresignedPutUrl(String objectKey, String contentType, int expirySeconds) {
 		try {
 			ensureBucketExists();
-			return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.PUT)
+			return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.PUT)
 					.bucket(properties.bucket()).object(objectKey).expiry(expirySeconds, TimeUnit.SECONDS).build());
 		} catch (Exception ex) {
 			log.error("Failed to generate presigned PUT URL for '{}'", objectKey, ex);
@@ -109,7 +115,7 @@ public class MinioObjectStorageClient implements ObjectStorageClient {
 		try {
 			String disposition = ContentDisposition.attachment().filename(originalFilename, StandardCharsets.UTF_8)
 					.build().toString();
-			return minioClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET)
+			return presignClient.getPresignedObjectUrl(GetPresignedObjectUrlArgs.builder().method(Method.GET)
 					.bucket(properties.bucket()).object(objectKey).expiry(expirySeconds, TimeUnit.SECONDS)
 					.extraQueryParams(Map.of("response-content-disposition", disposition)).build());
 		} catch (Exception ex) {
@@ -127,7 +133,7 @@ public class MinioObjectStorageClient implements ObjectStorageClient {
 			Map<String, String> params = contentType != null && !contentType.isBlank()
 					? Map.of("response-content-disposition", disposition, "response-content-type", contentType)
 					: Map.of("response-content-disposition", disposition);
-			return minioClient.getPresignedObjectUrl(
+			return presignClient.getPresignedObjectUrl(
 					GetPresignedObjectUrlArgs.builder().method(Method.GET).bucket(properties.bucket()).object(objectKey)
 							.expiry(expirySeconds, TimeUnit.SECONDS).extraQueryParams(params).build());
 		} catch (Exception ex) {
