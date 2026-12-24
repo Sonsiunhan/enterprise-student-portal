@@ -40,19 +40,33 @@ function Accounts() {
   const { data, placeholder, reload } = useQuery<PageResponse<Account>>(
     path + "?size=10&page=" + page + "&" + params
   );
+  const totalSummary = useQuery<PageResponse<Account>>(path + "?size=1&page=0");
   const { feedback, run, busy, clear } = useAction();
   const locking = target?.status !== "LOCKED";
   function refresh() {
+    totalSummary.reload();
     if (page && data?.items.length === 1) go(page - 1);
     else reload();
   }
+  const totalAccounts =
+    totalSummary.data?.totalElements ?? data?.totalElements ?? 0;
   return (
     <div className="space-y-5">
       <PageHeader
         title="Quản lý tài khoản"
         stats={
-          data
-            ? [{ label: "Tài khoản", value: String(data.totalElements) }]
+          data || totalSummary.data
+            ? [
+                { label: "Tổng tài khoản", value: String(totalAccounts) },
+                ...(params && data
+                  ? [
+                      {
+                        label: "Kết quả lọc",
+                        value: String(data.totalElements),
+                      },
+                    ]
+                  : []),
+              ]
             : []
         }
       />

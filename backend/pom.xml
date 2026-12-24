@@ -101,6 +101,12 @@
             <artifactId>spring-kafka</artifactId>
         </dependency>
 
+        <!-- Outbound SMTP Email Delivery -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Excel XLSX Export (SON-14 UC08, SON-16 UC14) -->
         <dependency>
             <groupId>org.apache.poi</groupId>

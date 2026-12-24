@@ -27,6 +27,10 @@ public class EmailDeliveryException extends RuntimeException {
 		return new EmailDeliveryException(message, null, false);
 	}
 
+	public static EmailDeliveryException permanentError(String message, Throwable cause) {
+		return new EmailDeliveryException(message, cause, false);
+	}
+
 	public boolean isTransientFailure() {
 		return transientFailure;
 	}

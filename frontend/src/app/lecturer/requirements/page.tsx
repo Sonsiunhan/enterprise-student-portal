@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,6 +8,7 @@ import { InputField } from "@/components/ui/form-field";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/contexts/toast-context";
 import { apiClient } from "@/lib/api-client";
 import type { PageResponse } from "@/types/api";
 import { RequirementDetail } from "./detail";
@@ -24,6 +25,13 @@ type View =
   | { kind: "public" | "received" }
   | { kind: "detail"; id: number; from: "public" | "received" };
 const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
+
+function readInitialOpenId(): number | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("open");
+  const parsed = raw ? Number(raw) : NaN;
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
 
 export default function RequirementsPage() {
   const { hasPermission } = useAuth();
@@ -43,22 +51,25 @@ export default function RequirementsPage() {
 }
 type Permissions = { canSearch: boolean; canReceive: boolean };
 function Bank({ canSearch, canReceive }: Permissions) {
-  const [view, setView] = useState<View>({
-    kind: canSearch ? "public" : "received",
+  const toast = useToast();
+  const [view, setView] = useState<View>(() => {
+    const openId = canSearch ? readInitialOpenId() : null;
+    if (openId) {
+      return { kind: "detail", id: openId, from: "public" };
+    }
+    return { kind: canSearch ? "public" : "received" };
   });
   const [filters, setFilters] = useState("");
   const [page, setPage] = useState(0);
   const [revision, setRevision] = useState(0);
-  const [notice, setNotice] = useState("");
   function navigate(next: View, msg = "") {
     setView(next);
-    setNotice(msg);
+    if (msg) toast.success(msg);
   }
   function search(params: string) {
     setFilters(params);
     setPage(0);
     setRevision((v) => v + 1);
-    setNotice("");
   }
   const path =
     view.kind === "detail"
@@ -143,11 +154,6 @@ function Bank({ canSearch, canReceive }: Permissions) {
           </Card>
         </div>
       )}
-      {notice && (
-        <p role="status" className="rounded-xl bg-primary-soft p-3">
-          {notice}
-        </p>
-      )}
       <Results
         canSearch={canSearch}
         canReceive={canReceive}
@@ -158,7 +164,6 @@ function Bank({ canSearch, canReceive }: Permissions) {
         retry={() => setRevision((v) => v + 1)}
         changePage={(n) => {
           setPage(n);
-          setNotice("");
         }}
       />
     </div>
@@ -268,10 +273,30 @@ function Results({
             {items.map((item) => {
               const adopted = "requirementId" in item;
               const id = adopted ? item.requirementId : item.id;
+              const openDetail = () => {
+                if (canSearch) {
+                  navigate({
+                    kind: "detail",
+                    id,
+                    from: received ? "received" : "public",
+                  });
+                }
+              };
               return (
                 <Card
                   key={id}
-                  className="flex min-w-0 flex-col gap-3 p-5 text-sm wrap-anywhere"
+                  role={canSearch ? "button" : undefined}
+                  tabIndex={canSearch ? 0 : undefined}
+                  onClick={openDetail}
+                  onKeyDown={(e) => {
+                    if (canSearch && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      openDetail();
+                    }
+                  }}
+                  className={`flex min-w-0 flex-col gap-3 p-5 text-sm wrap-anywhere ${
+                    canSearch ? "interactive-card" : ""
+                  }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-soft-foreground">
@@ -307,36 +332,27 @@ function Results({
                       </p>
                     </>
                   )}
-                  <div className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-4">
-                    {canSearch && (
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        onClick={() =>
-                          navigate({
-                            kind: "detail",
-                            id,
-                            from: received ? "received" : "public",
-                          })
-                        }
-                      >
-                        Xem chi tiết
-                      </Button>
-                    )}
-                    {canReceive &&
-                      adopted &&
-                      (item.assignedToClass ? (
-                        <strong>Đã giao cho lớp</strong>
+                  {canReceive && adopted && (
+                    <div
+                      className="mt-auto flex flex-wrap items-center gap-2 border-t border-border pt-4"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {item.assignedToClass ? (
+                        <strong className="text-ocean">Đã giao cho lớp</strong>
                       ) : (
                         <Button
                           size="sm"
                           variant="danger"
-                          onClick={() => setTarget(item)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setTarget(item);
+                          }}
                         >
                           Hủy tiếp nhận
                         </Button>
-                      ))}
-                  </div>
+                      )}
+                    </div>
+                  )}
                 </Card>
               );
             })}

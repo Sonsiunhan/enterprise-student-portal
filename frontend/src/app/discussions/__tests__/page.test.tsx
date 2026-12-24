@@ -56,6 +56,7 @@ describe("DiscussionsPage (MANH-06 & MANH-07 / UC15)", () => {
         totalPages: 1,
         hasNext: false,
       })
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce({
         items: [
           {

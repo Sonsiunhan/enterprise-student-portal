@@ -77,9 +77,9 @@ describe("EnterpriseRequirementsPage (MANH-02 / UC09)", () => {
     expect(deleteButtons[0]).not.toBeDisabled();
     expect(deleteButtons[1]).toBeDisabled();
 
-    fireEvent.click(screen.getByRole("tab", { name: "Đang công khai" }));
+    fireEvent.click(screen.getByRole("tab", { name: /Đang công khai/ }));
     await waitFor(() => {
-      expect(getSpy).toHaveBeenLastCalledWith(
+      expect(getSpy).toHaveBeenCalledWith(
         "/enterprise/requirements?status=PUBLISHED&page=0&size=12"
       );
     });

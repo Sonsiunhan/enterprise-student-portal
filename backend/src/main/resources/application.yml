@@ -1,6 +1,8 @@
 spring:
   application:
     name: enterprise-student-portal-backend
+  config:
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/enterprise_student_portal}
     username: ${DB_USERNAME:portal_user}
@@ -23,6 +25,22 @@ spring:
     consumer:
       group-id: ${KAFKA_NOTIFICATION_GROUP_ID:portal-notification-worker}
       auto-offset-reset: earliest
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_SMTP_STARTTLS:true}
+            required: ${MAIL_SMTP_STARTTLS_REQUIRED:true}
+          connectiontimeout: ${MAIL_SMTP_CONNECTION_TIMEOUT_MS:5000}
+          timeout: ${MAIL_SMTP_TIMEOUT_MS:5000}
+          writetimeout: ${MAIL_SMTP_WRITE_TIMEOUT_MS:5000}
 
 server:
   port: ${BACKEND_PORT:8080}
@@ -62,6 +80,10 @@ app:
       initial-backoff-ms: ${NOTIFICATION_RETRY_INITIAL_BACKOFF_MS:2000}
       backoff-multiplier: ${NOTIFICATION_RETRY_BACKOFF_MULTIPLIER:2.0}
       poll-interval-ms: ${NOTIFICATION_RETRY_POLL_INTERVAL_MS:30000}
+    email:
+      smtp-enabled: ${NOTIFICATION_EMAIL_SMTP_ENABLED:true}
+      from: ${MAIL_FROM:${MAIL_USERNAME:noreply@portal.local}}
+      from-name: ${MAIL_FROM_NAME:Enterprise Student Portal}
   discussion:
     kafka:
       enabled: ${DISCUSSION_KAFKA_ENABLED:true}

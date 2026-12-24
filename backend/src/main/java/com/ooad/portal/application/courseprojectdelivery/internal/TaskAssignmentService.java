@@ -95,6 +95,18 @@ class TaskAssignmentService {
 		return toAssignmentResponse(assignment);
 	}
 
+	@Transactional(readOnly = true)
+	List<AssignmentResponse> listStudentAssignments(Long studentUserId) {
+		return assignmentRepository.findByEnrolledStudent(studentUserId).stream().map(this::toAssignmentResponse)
+				.toList();
+	}
+
+	@Transactional(readOnly = true)
+	List<AssignmentResponse> listEnterpriseAssignments(Long enterpriseUserId) {
+		return assignmentRepository.findByEnterprise(enterpriseUserId).stream().map(this::toAssignmentResponse)
+				.toList();
+	}
+
 	/**
 	 * Assigns an adopted requirement to a course class owned by the lecturer,
 	 * clones source milestones into class-specific {@link AssignmentMilestone}

@@ -29,9 +29,11 @@ public interface DiscussionChannelRepository extends JpaRepository<DiscussionCha
 	Optional<DiscussionChannel> findByChannelTypeAndGroupId(ChannelType channelType, Long groupId);
 
 	@EntityGraph(attributePaths = {"requirement", "requirement.enterprise", "assignment", "assignment.courseClass",
-			"assignment.courseClass.lecturer", "assignment.courseClass.students", "group", "group.assignment",
-			"group.assignment.courseClass", "group.assignment.courseClass.lecturer", "group.assignment.reception",
-			"group.assignment.reception.requirement", "group.assignment.reception.requirement.enterprise"})
+			"assignment.courseClass.lecturer", "assignment.courseClass.students", "assignment.reception",
+			"assignment.reception.requirement", "assignment.reception.requirement.enterprise", "group",
+			"group.assignment", "group.assignment.courseClass", "group.assignment.courseClass.lecturer",
+			"group.assignment.reception", "group.assignment.reception.requirement",
+			"group.assignment.reception.requirement.enterprise"})
 	Optional<DiscussionChannel> findWithScopeDetailsById(Long id);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

@@ -4,6 +4,7 @@ import type { PageResponse, UserRole } from "@/types/api";
 export type ChannelType =
   | "ENTERPRISE_LECTURER"
   | "LECTURER_CLASS"
+  | "CLASS_TRILATERAL"
   | "GROUP_INTERNAL"
   | "PROJECT_TRILATERAL";
 
@@ -54,6 +55,12 @@ export const CHANNEL_TYPE_META: readonly ChannelTypeMeta[] = [
     roles: ["ADMIN", "LECTURER", "STUDENT"],
   },
   {
+    type: "CLASS_TRILATERAL",
+    label: "Hỏi đáp 3 bên toàn lớp (DN – GV – SV)",
+    targetLabel: "Mã bài tập lớp",
+    roles: ["ADMIN", "ENTERPRISE", "LECTURER", "STUDENT"],
+  },
+  {
     type: "GROUP_INTERNAL",
     label: "Kênh nội bộ nhóm",
     targetLabel: "Mã nhóm sinh viên",
@@ -101,6 +108,8 @@ interface ReceptionBrief {
 
 interface AssignmentBrief {
   id: number;
+  classCode?: string;
+  title?: string;
   courseClassName?: string;
   requirementTitle?: string;
 }
@@ -115,18 +124,43 @@ export async function loadSuggestedTargets(
   role: UserRole
 ): Promise<SuggestedChannelTarget[]> {
   const results: SuggestedChannelTarget[] = [];
+  const seenKeys = new Set<string>();
+  const pushUnique = (item: SuggestedChannelTarget) => {
+    if (!seenKeys.has(item.key)) {
+      seenKeys.add(item.key);
+      results.push(item);
+    }
+  };
 
   try {
     if (role === "ENTERPRISE") {
-      const page = await apiClient.get<PageResponse<RequirementBrief>>(
-        "/enterprise/requirements?page=0&size=20"
-      );
+      const [page, assignments] = await Promise.all([
+        apiClient
+          .get<PageResponse<RequirementBrief>>(
+            "/enterprise/requirements?page=0&size=20"
+          )
+          .catch(() => ({ items: [] as RequirementBrief[] })),
+        apiClient
+          .get<AssignmentBrief[]>("/enterprise/assignments")
+          .catch(() => []),
+      ]);
       for (const req of page.items ?? []) {
-        results.push({
+        pushUnique({
           key: `ENTERPRISE_LECTURER-${req.id}`,
           channelType: "ENTERPRISE_LECTURER",
           targetId: req.id,
           label: req.title,
+        });
+      }
+      for (const asg of assignments ?? []) {
+        const name = asg.classCode
+          ? `${asg.classCode} · ${asg.title ?? asg.requirementTitle ?? `Bài tập #${asg.id}`}`
+          : (asg.title ?? asg.requirementTitle ?? `Bài tập #${asg.id}`);
+        pushUnique({
+          key: `CLASS_TRILATERAL-${asg.id}`,
+          channelType: "CLASS_TRILATERAL",
+          targetId: asg.id,
+          label: `${name} (3 bên toàn lớp)`,
         });
       }
     } else if (role === "LECTURER") {
@@ -139,7 +173,7 @@ export async function loadSuggestedTargets(
           .catch(() => []),
       ]);
       for (const rec of receptions ?? []) {
-        results.push({
+        pushUnique({
           key: `ENTERPRISE_LECTURER-${rec.requirementId}`,
           channelType: "ENTERPRISE_LECTURER",
           targetId: rec.requirementId,
@@ -147,33 +181,63 @@ export async function loadSuggestedTargets(
         });
       }
       for (const asg of assignments ?? []) {
-        results.push({
+        const name = asg.classCode
+          ? `${asg.classCode} · ${asg.title ?? asg.requirementTitle ?? `Bài tập #${asg.id}`}`
+          : (asg.courseClassName ??
+            asg.requirementTitle ??
+            `Bài tập #${asg.id}`);
+        pushUnique({
           key: `LECTURER_CLASS-${asg.id}`,
           channelType: "LECTURER_CLASS",
           targetId: asg.id,
-          label:
-            asg.courseClassName ?? asg.requirementTitle ?? `Bài tập #${asg.id}`,
+          label: name,
+        });
+        pushUnique({
+          key: `CLASS_TRILATERAL-${asg.id}`,
+          channelType: "CLASS_TRILATERAL",
+          targetId: asg.id,
+          label: `${name} (3 bên toàn lớp)`,
         });
       }
     } else if (role === "STUDENT") {
-      const groups = await apiClient
-        .get<GroupBrief[]>("/groups/my")
-        .catch(() => []);
+      const [assignments, groups] = await Promise.all([
+        apiClient
+          .get<AssignmentBrief[]>("/student/assignments")
+          .catch(() => []),
+        apiClient.get<GroupBrief[]>("/groups/my").catch(() => []),
+      ]);
+      for (const asg of assignments ?? []) {
+        const name = asg.classCode
+          ? `${asg.classCode} · ${asg.title ?? `Bài tập #${asg.id}`}`
+          : (asg.title ?? `Bài tập #${asg.id}`);
+        pushUnique({
+          key: `LECTURER_CLASS-${asg.id}`,
+          channelType: "LECTURER_CLASS",
+          targetId: asg.id,
+          label: `${name} (Kênh lớp)`,
+        });
+        pushUnique({
+          key: `CLASS_TRILATERAL-${asg.id}`,
+          channelType: "CLASS_TRILATERAL",
+          targetId: asg.id,
+          label: `${name} (DN – GV – SV)`,
+        });
+      }
       for (const g of groups ?? []) {
-        results.push({
+        pushUnique({
           key: `GROUP_INTERNAL-${g.id}`,
           channelType: "GROUP_INTERNAL",
           targetId: g.id,
           label: `${g.name} (Nội bộ)`,
         });
-        results.push({
+        pushUnique({
           key: `PROJECT_TRILATERAL-${g.id}`,
           channelType: "PROJECT_TRILATERAL",
           targetId: g.id,
           label: `${g.name} (Hỏi đáp 3 bên)`,
         });
         if (g.assignmentId) {
-          results.push({
+          pushUnique({
             key: `LECTURER_CLASS-${g.assignmentId}`,
             channelType: "LECTURER_CLASS",
             targetId: g.assignmentId,

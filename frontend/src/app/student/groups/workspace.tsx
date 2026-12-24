@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/contexts/toast-context";
 import { apiClient } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -21,9 +22,32 @@ import {
   blocked,
   dateLabel,
   message,
+  type AssignmentRef,
   type Group,
   type Invitation,
 } from "./model";
+
+type EnrolledAssignment = {
+  id: number;
+  classCode: string;
+  courseName: string;
+  semester: string;
+  title: string;
+  enterpriseName: string | null;
+  requirementTitle: string;
+  minGroupSize: number;
+  maxGroupSize: number;
+  groupLocked: boolean;
+  status: string;
+  milestones: { id: number; title: string; dueAt: string }[];
+};
+
+function readHighlightId(): number | null {
+  if (typeof window === "undefined") return null;
+  const raw = new URLSearchParams(window.location.search).get("highlight");
+  const parsed = raw ? Number(raw) : NaN;
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+}
 
 type Section = "groups" | "assignments";
 type Action =
@@ -32,24 +56,26 @@ const grid = "grid gap-4 sm:grid-cols-2 lg:grid-cols-3";
 
 export function StudentWorkspace({ section }: { section: Section }) {
   const { user, hasPermission } = useAuth();
+  const toast = useToast();
   const [revision, setRevision] = useState(0);
   const [feedback, setFeedback] = useState<Feedback>();
   function refresh(result?: Feedback) {
-    setFeedback(result);
+    if (result && !result.error) {
+      toast.success(result.text);
+      setFeedback(undefined);
+    } else {
+      setFeedback(result);
+    }
     setRevision((n) => n + 1);
   }
   if (!user || user.role !== "STUDENT" || !hasPermission("GROUP_MANAGE"))
     return <EmptyState title="Bạn không có quyền quản lý nhóm sinh viên." />;
   return (
     <>
-      {feedback && (
+      {feedback && feedback.error && (
         <p
-          role={feedback.error ? "alert" : "status"}
-          className={
-            feedback.error
-              ? "mb-4 rounded-xl bg-surface p-4 text-red-700"
-              : "mb-4 rounded-xl bg-primary-soft p-4"
-          }
+          role="alert"
+          className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
         >
           {feedback.text}
         </p>
@@ -81,19 +107,22 @@ function Board({
   reload: (feedback?: Feedback) => void;
   clearFeedback: () => void;
 }) {
+  const toast = useToast();
   const [groups, setGroups] = useState(initial);
+  const [enrolled, setEnrolled] = useState<EnrolledAssignment[]>([]);
   const [received, setReceived] = useState<Invitation[]>();
   const [failure, setFailure] = useState("");
   const [change, setChange] = useState<Change>();
   const [action, setAction] = useState<Action>();
   const [detail, setDetail] = useState<Group>();
   const [opening, setOpening] = useState<number>();
-  const [notice, setNotice] = useState("");
   const [openError, setOpenError] = useState<{
     group: Group;
     reason: string;
   }>();
   const [now, setNow] = useState(() => Date.now());
+  const highlightId = readHighlightId();
+
   useEffect(() => {
     let active = true;
     apiClient.get<Invitation[]>("/groups/invitations/me").then(
@@ -104,6 +133,12 @@ function Board({
         if (active) setFailure(message(e));
       }
     );
+    apiClient
+      .get<EnrolledAssignment[]>("/student/assignments")
+      .then((list) => {
+        if (active && Array.isArray(list)) setEnrolled(list);
+      })
+      .catch(() => {});
 
     return () => {
       active = false;
@@ -131,15 +166,33 @@ function Board({
     );
     return () => clearTimeout(timer);
   }, [received, detail, now]);
+  const ungroupedEnrolled = enrolled.filter(
+    (a) => !groups.some((g) => g.assignmentId === a.id && g.status === "ACTIVE")
+  );
   const available = pending.filter(
     (i) =>
       !groups.some(
         (g) => g.assignmentId === i.assignmentId && g.status === "ACTIVE"
       )
   );
-  const options = Array.from(
-    new Map(available.map((i) => [i.assignmentId, i])).values()
-  );
+  const optionMap = new Map<number, AssignmentRef>();
+  for (const a of ungroupedEnrolled) {
+    optionMap.set(a.id, {
+      assignmentId: a.id,
+      assignmentTitle: a.title,
+      classCode: a.classCode,
+    });
+  }
+  for (const i of available) {
+    if (!optionMap.has(i.assignmentId)) {
+      optionMap.set(i.assignmentId, {
+        assignmentId: i.assignmentId,
+        assignmentTitle: i.assignmentTitle,
+        classCode: i.classCode,
+      });
+    }
+  }
+  const options = Array.from(optionMap.values());
   function update(group: Group, msg: string) {
     clearFeedback();
     setChange(undefined);
@@ -147,12 +200,11 @@ function Board({
     setAction(undefined);
     setOpenError(undefined);
     setDetail(group);
-    setNotice(msg);
+    if (msg) toast.success(msg);
   }
   async function open(group: Group) {
     if (opening) return;
     setOpening(group.id);
-    setNotice("");
     setOpenError(undefined);
     try {
       update(await apiClient.get<Group>("/groups/" + group.id), "");
@@ -177,7 +229,15 @@ function Board({
         stats={
           !tasks && !detail
             ? [{ label: "ID tài khoản của bạn", value: String(userId) }]
-            : undefined
+            : tasks && !detail
+              ? [
+                  {
+                    label: "Bài tập lớp",
+                    value: String(groups.length + ungroupedEnrolled.length),
+                  },
+                  { label: "Đã có nhóm", value: String(groups.length) },
+                ]
+              : undefined
         }
         title={
           detail ? "Chi tiết nhóm" : tasks ? "Bài tập lớp" : "Nhóm của tôi"
@@ -187,7 +247,6 @@ function Board({
             <Button
               onClick={() => {
                 setDetail(undefined);
-                setNotice("");
               }}
             >
               ← Quay lại
@@ -197,14 +256,6 @@ function Board({
           )
         }
       />
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl bg-surface p-4 text-sm wrap-anywhere"
-        >
-          {notice}
-        </p>
-      )}
       {detail ? (
         <>
           <Detail
@@ -222,6 +273,64 @@ function Board({
         </>
       ) : (
         <>
+          {tasks && ungroupedEnrolled.length > 0 && (
+            <div className="space-y-3">
+              <h2 className="font-semibold text-ocean">
+                Bài tập lớp mới được giao · Chưa có nhóm (
+                {ungroupedEnrolled.length})
+              </h2>
+              <div className={grid}>
+                {ungroupedEnrolled.map((asg) => {
+                  const isHighlighted = highlightId === asg.id;
+                  return (
+                    <Card
+                      key={asg.id}
+                      className={`flex min-w-0 flex-col gap-3 p-5 text-sm wrap-anywhere transition-all duration-200 ${
+                        isHighlighted
+                          ? "border-ocean ring-2 ring-primary/50"
+                          : ""
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <strong className="text-ocean">{asg.classCode}</strong>
+                        <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
+                          Chưa có nhóm
+                        </span>
+                      </div>
+                      <div>
+                        <h3 className="text-lg font-bold text-ocean-dark">
+                          {asg.title}
+                        </h3>
+                        <p className="text-muted">
+                          {asg.courseName} · {asg.semester}
+                        </p>
+                      </div>
+                      {asg.enterpriseName && (
+                        <p className="text-muted">
+                          Doanh nghiệp: <strong>{asg.enterpriseName}</strong>
+                        </p>
+                      )}
+                      <p>
+                        {asg.milestones.length} mốc · Quy mô {asg.minGroupSize}–
+                        {asg.maxGroupSize} thành viên
+                      </p>
+                      <Button
+                        className="mt-auto"
+                        disabled={!!opening || asg.groupLocked}
+                        onClick={() =>
+                          setAction({ kind: "create", assignmentId: asg.id })
+                        }
+                      >
+                        {asg.groupLocked
+                          ? "Đã khóa lập nhóm"
+                          : "Tạo nhóm cho bài tập này"}
+                      </Button>
+                    </Card>
+                  );
+                })}
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-semibold text-ocean">
               {tasks ? "Bài tập đã có nhóm" : "Nhóm đang tham gia"} (

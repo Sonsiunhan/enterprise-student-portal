@@ -39,6 +39,10 @@ app:
       initial-backoff-ms: 1000
       backoff-multiplier: 2.0
       poll-interval-ms: 60000
+    email:
+      smtp-enabled: false
+      from: noreply@portal.test
+      from-name: Portal Test
   discussion:
     kafka:
       enabled: false

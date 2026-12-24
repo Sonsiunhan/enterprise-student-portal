@@ -39,4 +39,25 @@ public interface AssignmentRepository extends JpaRepository<Assignment, Long> {
 			""")
 	List<Assignment> findByLecturerAndFilters(@Param("lecturerUserId") Long lecturerUserId,
 			@Param("courseClassId") Long courseClassId, @Param("status") AssignmentStatus status);
+
+	@EntityGraph(attributePaths = {"courseClass", "reception", "reception.requirement",
+			"reception.requirement.enterprise"})
+	@Query("""
+			SELECT DISTINCT a FROM Assignment a
+			JOIN a.courseClass.students s
+			WHERE s.userId = :studentUserId
+			  AND a.status <> com.ooad.portal.domain.classandgroup.AssignmentStatus.CANCELLED
+			ORDER BY a.createdAt DESC, a.id DESC
+			""")
+	List<Assignment> findByEnrolledStudent(@Param("studentUserId") Long studentUserId);
+
+	@EntityGraph(attributePaths = {"courseClass", "reception", "reception.requirement",
+			"reception.requirement.enterprise"})
+	@Query("""
+			SELECT a FROM Assignment a
+			WHERE a.reception.requirement.enterprise.userId = :enterpriseUserId
+			  AND a.status <> com.ooad.portal.domain.classandgroup.AssignmentStatus.CANCELLED
+			ORDER BY a.createdAt DESC, a.id DESC
+			""")
+	List<Assignment> findByEnterprise(@Param("enterpriseUserId") Long enterpriseUserId);
 }

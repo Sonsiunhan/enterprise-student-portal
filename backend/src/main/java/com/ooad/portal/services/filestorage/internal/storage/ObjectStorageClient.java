@@ -22,6 +22,11 @@ public interface ObjectStorageClient {
 
 	String generatePresignedGetUrl(String objectKey, String originalFilename, int expirySeconds);
 
+	default String generatePresignedInlineGetUrl(String objectKey, String originalFilename, String contentType,
+			int expirySeconds) {
+		return generatePresignedGetUrl(objectKey, originalFilename, expirySeconds);
+	}
+
 	long statObjectSize(String objectKey);
 
 	byte[] readObjectHeader(String objectKey, int maxBytes);

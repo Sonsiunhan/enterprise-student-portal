@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ApiClientError } from "@/lib/api-client";
+import { useToast } from "@/contexts/toast-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
@@ -32,10 +33,19 @@ type PendingAction =
   | { type: "close"; item: EnterpriseRequirement }
   | { type: "delete"; item: EnterpriseRequirement };
 
+interface StatusCounts {
+  all: number;
+  DRAFT: number;
+  PUBLISHED: number;
+  CLOSED: number;
+}
+
 export default function EnterpriseRequirementsPage() {
+  const toast = useToast();
   const [items, setItems] = useState<EnterpriseRequirement[]>([]);
   const [totalElements, setTotalElements] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
+  const [counts, setCounts] = useState<StatusCounts | null>(null);
   const [page, setPage] = useState(0);
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
   const [keywordInput, setKeywordInput] = useState("");
@@ -43,7 +53,6 @@ export default function EnterpriseRequirementsPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [notice, setNotice] = useState("");
   const [pendingAction, setPendingAction] = useState<PendingAction | null>(
     null
   );
@@ -59,9 +68,18 @@ export default function EnterpriseRequirementsPage() {
     })
       .then((res) => {
         if (!active) return;
-        setItems(res.items ?? []);
+        const list = res.items ?? [];
+        setItems(list);
         setTotalElements(res.totalElements ?? 0);
         setTotalPages(res.totalPages ?? 0);
+        if (!statusFilter && !appliedKeyword) {
+          setCounts({
+            all: res.totalElements ?? list.length,
+            DRAFT: list.filter((i) => i.status === "DRAFT").length,
+            PUBLISHED: list.filter((i) => i.status === "PUBLISHED").length,
+            CLOSED: list.filter((i) => i.status === "CLOSED").length,
+          });
+        }
         setError("");
       })
       .catch((err) => {
@@ -81,21 +99,45 @@ export default function EnterpriseRequirementsPage() {
     };
   }, [statusFilter, appliedKeyword, page, reloadKey]);
 
+  useEffect(() => {
+    if (!statusFilter && !appliedKeyword) return;
+    let active = true;
+    listEnterpriseRequirements({
+      status: "",
+      keyword: "",
+      page: 0,
+      size: 100,
+    })
+      .then((res) => {
+        if (!active) return;
+        const allItems = res.items ?? [];
+        setCounts({
+          all: res.totalElements ?? allItems.length,
+          DRAFT: allItems.filter((i) => i.status === "DRAFT").length,
+          PUBLISHED: allItems.filter((i) => i.status === "PUBLISHED").length,
+          CLOSED: allItems.filter((i) => i.status === "CLOSED").length,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [reloadKey, statusFilter, appliedKeyword]);
+
   async function handleConfirmAction() {
     if (!pendingAction || actionBusy) return;
     setActionBusy(true);
     setError("");
-    setNotice("");
     try {
       if (pendingAction.type === "publish") {
         await changeRequirementStatus(pendingAction.item.id, "PUBLISHED");
-        setNotice(`Đã công khai yêu cầu "${pendingAction.item.title}".`);
+        toast.success(`Đã công khai yêu cầu "${pendingAction.item.title}".`);
       } else if (pendingAction.type === "close") {
         await changeRequirementStatus(pendingAction.item.id, "CLOSED");
-        setNotice(`Đã đóng yêu cầu "${pendingAction.item.title}".`);
+        toast.success(`Đã đóng yêu cầu "${pendingAction.item.title}".`);
       } else {
         await deleteEnterpriseRequirement(pendingAction.item.id);
-        setNotice(`Đã xóa yêu cầu "${pendingAction.item.title}".`);
+        toast.success(`Đã xóa yêu cầu "${pendingAction.item.title}".`);
       }
       setPendingAction(null);
       setLoading(true);
@@ -112,15 +154,18 @@ export default function EnterpriseRequirementsPage() {
     }
   }
 
-  const publishedCount = items.filter((i) => i.status === "PUBLISHED").length;
-  const draftCount = items.filter((i) => i.status === "DRAFT").length;
+  const totalCount = counts?.all ?? totalElements;
+  const publishedCount =
+    counts?.PUBLISHED ?? items.filter((i) => i.status === "PUBLISHED").length;
+  const draftCount =
+    counts?.DRAFT ?? items.filter((i) => i.status === "DRAFT").length;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Yêu cầu dự án"
         stats={[
-          { label: "Tổng yêu cầu", value: String(totalElements) },
+          { label: "Tổng yêu cầu", value: String(totalCount) },
           { label: "Đang công khai", value: String(publishedCount) },
           { label: "Bản nháp", value: String(draftCount) },
         ]}
@@ -142,6 +187,8 @@ export default function EnterpriseRequirementsPage() {
         >
           {STATUS_TABS.map((tab) => {
             const active = statusFilter === tab.value;
+            const tabCount =
+              tab.value === "" ? counts?.all : counts?.[tab.value];
             return (
               <button
                 key={tab.value || "ALL"}
@@ -152,13 +199,14 @@ export default function EnterpriseRequirementsPage() {
                   setStatusFilter(tab.value);
                   setPage(0);
                 }}
-                className={`rounded-full px-4 py-1.5 text-sm font-medium transition-colors ${
+                className={`cursor-pointer rounded-full px-4 py-1.5 text-sm font-medium transition-all duration-200 ${
                   active
                     ? "bg-ocean text-white shadow-xs"
                     : "border border-border bg-surface text-ocean hover:bg-ocean-soft"
                 }`}
               >
                 {tab.label}
+                {tabCount !== undefined ? ` (${tabCount})` : ""}
               </button>
             );
           })}
@@ -200,15 +248,6 @@ export default function EnterpriseRequirementsPage() {
           )}
         </form>
       </div>
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
-        >
-          {notice}
-        </p>
-      )}
 
       {error && (
         <p

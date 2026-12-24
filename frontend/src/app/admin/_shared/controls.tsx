@@ -2,6 +2,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/contexts/toast-context";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 export function Gate({
@@ -65,12 +66,14 @@ export function useQuery<T>(path: string) {
   };
 }
 export function useAction() {
+  const toast = useToast();
   const [busy, setBusy] = useState(false),
-    [error, fail] = useState(""),
-    [ok, notice] = useState("");
+    [error, fail] = useState("");
   function clear() {
     fail("");
-    notice("");
+  }
+  function notice(msg: string) {
+    if (msg) toast.success(msg);
   }
   async function run(action: () => Promise<void>, success = "") {
     if (busy) return;
@@ -78,7 +81,7 @@ export function useAction() {
     setBusy(true);
     try {
       await action();
-      notice(success);
+      if (success) toast.success(success);
     } catch (e) {
       fail(message(e));
     } finally {
@@ -94,13 +97,6 @@ export function useAction() {
       <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">
         {error}
       </p>
-    ) : ok ? (
-      <p
-        role="status"
-        className="rounded-xl bg-primary-soft p-3 text-sm text-primary-soft-foreground"
-      >
-        {ok}
-      </p>
     ) : null,
   };
 }
@@ -109,11 +105,13 @@ export function Modal({
   close,
   children,
   busy = false,
+  wide = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   busy?: boolean;
+  wide?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -129,7 +127,7 @@ export function Modal({
         e.preventDefault();
         if (!busy) close();
       }}
-      className="m-auto max-h-[90dvh] w-[min(94vw,36rem)] space-y-4 overflow-y-auto rounded-2xl bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-900/45"
+      className={`animate-pop-in m-auto max-h-[90dvh] ${wide ? "w-[min(94vw,48rem)]" : "w-[min(94vw,36rem)]"} space-y-4 overflow-y-auto rounded-2xl bg-surface p-6 text-foreground shadow-xl backdrop:bg-slate-900/45`}
     >
       <header className="flex items-center justify-between gap-3">
         <h2 className="text-lg font-bold">{title}</h2>

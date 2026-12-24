@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ApiClientError } from "@/lib/api-client";
+import { useToast } from "@/contexts/toast-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -21,6 +22,7 @@ import {
 } from "./acceptances";
 
 export default function EnterpriseAcceptancesPage() {
+  const toast = useToast();
   const [requirements, setRequirements] = useState<RequirementSummary[]>([]);
   const [selectedReqId, setSelectedReqId] = useState<string>("");
   const [selectedMilestoneId, setSelectedMilestoneId] = useState<string>("");
@@ -34,7 +36,6 @@ export default function EnterpriseAcceptancesPage() {
   const [activeItem, setActiveItem] = useState<EnterpriseSubmissionItem | null>(
     null
   );
-  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -166,7 +167,9 @@ export default function EnterpriseAcceptancesPage() {
           : item
       )
     );
-    setNotice("Đã lưu kết quả nghiệm thu và gửi thông báo cho nhóm sinh viên.");
+    toast.success(
+      "Đã lưu kết quả nghiệm thu và gửi thông báo cho nhóm sinh viên."
+    );
     setActiveItem(null);
   }
 
@@ -224,15 +227,6 @@ export default function EnterpriseAcceptancesPage() {
           </SelectField>
         </CardContent>
       </Card>
-
-      {notice && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-800"
-        >
-          {notice}
-        </p>
-      )}
 
       {error && (
         <p

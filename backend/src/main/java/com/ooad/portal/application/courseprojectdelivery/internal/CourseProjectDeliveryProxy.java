@@ -109,6 +109,16 @@ class CourseProjectDeliveryProxy implements ICourseDelivery, IProjectWorkspace, 
 	}
 
 	@Override
+	public List<AssignmentResponse> listStudentAssignments(Long studentUserId) {
+		return taskAssignmentService.listStudentAssignments(studentUserId);
+	}
+
+	@Override
+	public List<AssignmentResponse> listEnterpriseAssignments(Long enterpriseUserId) {
+		return taskAssignmentService.listEnterpriseAssignments(enterpriseUserId);
+	}
+
+	@Override
 	public AssignmentResponse assignTask(Long lecturerUserId, AssignTaskRequest request) {
 		return taskAssignmentService.assignTask(lecturerUserId, request);
 	}

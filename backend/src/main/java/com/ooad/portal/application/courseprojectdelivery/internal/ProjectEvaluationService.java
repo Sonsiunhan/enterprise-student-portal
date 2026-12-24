@@ -199,9 +199,9 @@ class ProjectEvaluationService {
 		for (Student student : courseClass.getStudents()) {
 			if (student.getUser() != null && student.getUser().getId() != null) {
 				notificationService.send(new NotificationCommand(student.getUser().getId(),
-						student.getUser().getEmail(), NotificationEventType.DEADLINE_EXTENDED,
-						NotificationChannel.IN_APP, "Gia hạn thời hạn nộp bài: " + milestone.getTitle(), body,
-						"ASSIGNMENT_MILESTONE", milestone.getId()));
+						student.getUser().getEmail(), NotificationEventType.DEADLINE_EXTENDED, NotificationChannel.BOTH,
+						"Gia hạn thời hạn nộp bài: " + milestone.getTitle(), body, "ASSIGNMENT_MILESTONE",
+						milestone.getId()));
 			}
 		}
 	}

@@ -1,6 +1,8 @@
 "use client";
-import { useState, useEffect } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/contexts/toast-context";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import { ROLE_DISPLAY_LABEL } from "@/lib/role-routes";
 import type { UserRole } from "@/types/api";
@@ -8,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
 import { InputField, TextareaField } from "@/components/ui/form-field";
+
 type Profile = {
   role: UserRole;
   email: string;
@@ -26,19 +29,32 @@ type Profile = {
   academicTitle?: string;
   taxCode?: string;
 };
+
 function message(e: unknown) {
   return e instanceof ApiClientError
     ? e.fieldErrors[0]?.message || e.message
     : "Không thể xử lý yêu cầu. Vui lòng thử lại.";
 }
+
 export default function ProfilePage() {
+  return (
+    <Suspense fallback={<p role="status">Đang tải hồ sơ…</p>}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
+
+function ProfileContent() {
+  const searchParams = useSearchParams();
+  const isPasswordTab = searchParams?.get("tab") === "password";
   const { refreshUser } = useAuth();
+  const toast = useToast();
   const [profile, set] = useState<Profile>(),
     [loadError, fail] = useState(""),
     [revision, reload] = useState(0);
   const [busy, wait] = useState(""),
-    [error, alert] = useState(""),
-    [success, notice] = useState("");
+    [error, alert] = useState("");
+
   useEffect(() => {
     let active = true;
     apiClient.get<Profile>("/profile/me").then(
@@ -53,10 +69,11 @@ export default function ProfilePage() {
       active = false;
     };
   }, [revision]);
+
   function clear() {
     alert("");
-    notice("");
   }
+
   async function submit(form: HTMLFormElement, kind: "me" | "password") {
     if (busy) return;
     clear();
@@ -83,11 +100,17 @@ export default function ProfilePage() {
         const updated = await apiClient.put<Profile>("/profile/me", data);
         set(updated);
         await refreshUser();
-        notice("Đã lưu hồ sơ.");
+        toast.success(
+          "Thông tin hồ sơ cá nhân đã được cập nhật.",
+          "Đã lưu hồ sơ"
+        );
       } else {
         await apiClient.put("/profile/password", data);
         form.reset();
-        notice("Đã đổi mật khẩu.");
+        toast.success(
+          "Mật khẩu tài khoản của bạn đã được thay đổi.",
+          "Đổi mật khẩu thành công"
+        );
       }
     } catch (e) {
       alert(message(e));
@@ -95,10 +118,12 @@ export default function ProfilePage() {
       wait("");
     }
   }
+
   const p = profile;
+
   function actions(kind: "me" | "password") {
     return (
-      <div className="flex justify-end gap-3">
+      <div className="flex justify-end gap-3 pt-1">
         <Button type="reset" variant="outline" disabled={!!busy}>
           Hủy
         </Button>
@@ -108,10 +133,11 @@ export default function ProfilePage() {
       </div>
     );
   }
+
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Hồ sơ cá nhân"
+        title={isPasswordTab ? "Đổi mật khẩu" : "Hồ sơ cá nhân"}
         stats={
           p
             ? [
@@ -136,21 +162,51 @@ export default function ProfilePage() {
       ) : !p ? (
         <p role="status">Đang tải hồ sơ…</p>
       ) : (
-        <>
+        <div className="animate-fade-up mx-auto max-w-2xl space-y-4">
           {error && (
-            <p role="alert" className="rounded-xl bg-red-50 p-3 text-red-700">
+            <p
+              role="alert"
+              className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
               {error}
             </p>
           )}
-          {success && (
-            <p
-              role="status"
-              className="rounded-xl bg-primary-soft p-3 text-primary-soft-foreground"
-            >
-              {success}
-            </p>
-          )}
-          <div className="grid items-start gap-5 lg:grid-cols-2">
+          {isPasswordTab ? (
+            <Card>
+              <CardHeader title="Đổi mật khẩu đăng nhập" />
+              <form
+                className="grid gap-4 p-5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  void submit(e.currentTarget, "password");
+                }}
+                onReset={clear}
+              >
+                {[
+                  ["currentPassword", "Mật khẩu hiện tại"],
+                  ["newPassword", "Mật khẩu mới"],
+                  ["confirmPassword", "Xác nhận mật khẩu mới"],
+                ].map(([name, label]) => (
+                  <InputField
+                    key={name}
+                    id={name}
+                    type="password"
+                    autoComplete={
+                      name === "currentPassword"
+                        ? "current-password"
+                        : "new-password"
+                    }
+                    name={name}
+                    label={label}
+                    required
+                    minLength={name === "currentPassword" ? undefined : 8}
+                    maxLength={100}
+                  />
+                ))}
+                {actions("password")}
+              </form>
+            </Card>
+          ) : (
             <Card>
               <CardHeader title="Thông tin cá nhân" />
               <form
@@ -240,42 +296,8 @@ export default function ProfilePage() {
                 {actions("me")}
               </form>
             </Card>
-            <Card>
-              <CardHeader title="Bảo mật" />
-              <form
-                className="grid gap-4 p-5"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void submit(e.currentTarget, "password");
-                }}
-                onReset={clear}
-              >
-                {[
-                  ["currentPassword", "Mật khẩu hiện tại"],
-                  ["newPassword", "Mật khẩu mới"],
-                  ["confirmPassword", "Xác nhận mật khẩu mới"],
-                ].map(([name, label]) => (
-                  <InputField
-                    key={name}
-                    id={name}
-                    type="password"
-                    autoComplete={
-                      name === "currentPassword"
-                        ? "current-password"
-                        : "new-password"
-                    }
-                    name={name}
-                    label={label}
-                    required
-                    minLength={name === "currentPassword" ? undefined : 8}
-                    maxLength={100}
-                  />
-                ))}
-                {actions("password")}
-              </form>
-            </Card>
-          </div>
-        </>
+          )}
+        </div>
       )}
     </div>
   );

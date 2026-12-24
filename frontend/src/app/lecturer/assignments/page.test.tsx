@@ -1,4 +1,4 @@
-﻿import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import Page from "./page";
@@ -68,14 +68,22 @@ function setup() {
     ])
     .mockResolvedValueOnce([task]);
 }
+import { ToastProvider } from "@/contexts/toast-context";
+
+const renderPage = () =>
+  render(
+    <ToastProvider>
+      <Page />
+    </ToastProvider>
+  );
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 const change = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 async function open(item: Assignment = task) {
   const get = setup().mockResolvedValueOnce(item).mockResolvedValue([item]);
-  render(<Page />);
-  fireEvent.click(await screen.findByText("Xem chi tiết"));
+  renderPage();
+  fireEvent.click(await screen.findByText(task.title));
   await screen.findByText("Mốc thực hiện");
   return get;
 }
@@ -91,8 +99,8 @@ async function create() {
     ])
     .mockResolvedValueOnce(source)
     .mockResolvedValue([task]);
-  render(<Page />);
-  await screen.findByText("Xem chi tiết");
+  renderPage();
+  await screen.findByText(task.title);
   click("+ Giao bài tập mới");
   fireEvent.click(await screen.findByRole("checkbox", { name: /INT01/ }));
   change(/Yêu cầu đã tiếp nhận/, "23");
@@ -172,7 +180,7 @@ it("thêm mốc riêng, yêu cầu đủ dữ liệu và cho phép bỏ mốc m�
 it("lọc lớp và trạng thái, hiển thị danh sách rỗng", async () => {
   const get = setup().mockResolvedValue([]);
   render(<Page />);
-  await screen.findByText("Xem chi tiết");
+  await screen.findByText(task.title);
   change(/Lớp học phần/, "4");
   change(/Trạng thái/, "CANCELLED");
   await screen.findByText("Chưa có bài tập phù hợp");
@@ -308,7 +316,7 @@ it.each(["REQUIREMENT_SEARCH", "REQUIREMENT_RECEIVE"])(
     hasPermission.mockImplementation((p) => p !== code);
     setup();
     render(<Page />);
-    await screen.findByText("Xem chi tiết");
+    await screen.findByText(task.title);
     expect(screen.queryByText("+ Giao bài tập mới")).toBeNull();
   }
 );
