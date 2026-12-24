@@ -18,6 +18,13 @@ export function resolveWebSocketUrl(): string {
     /\/+$/,
     ""
   );
+  if (apiUrl.startsWith("/")) {
+    if (typeof window !== "undefined") {
+      const wsOrigin = window.location.origin.replace(/^http/, "ws");
+      return `${wsOrigin}/ws`;
+    }
+    return "ws://localhost:8080/ws";
+  }
   const origin = apiUrl.replace(/\/api\/v1$/, "");
   const wsOrigin = origin.replace(/^http/, "ws");
   return `${wsOrigin}/ws`;
