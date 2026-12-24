@@ -56,6 +56,14 @@ public interface ICourseDelivery {
 	 */
 	AssignmentResponse getLecturerAssignment(Long lecturerUserId, Long assignmentId);
 
+	default List<AssignmentResponse> listStudentAssignments(Long studentUserId) {
+		return List.of();
+	}
+
+	default List<AssignmentResponse> listEnterpriseAssignments(Long enterpriseUserId) {
+		return List.of();
+	}
+
 	/**
 	 * Assigns an adopted requirement to a lecturer's course class, cloning template
 	 * milestones into independent class milestones and notifying enrolled students

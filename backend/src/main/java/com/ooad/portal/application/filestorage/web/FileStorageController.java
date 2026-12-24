@@ -81,8 +81,11 @@ public class FileStorageController {
 	 * @author @Sonsiunhan
 	 */
 	@GetMapping("/{id}/download-url")
-	public ResponseEntity<ApiResponse<PresignedDownloadTicket>> getDownloadUrl(@PathVariable Long id) {
-		PresignedDownloadTicket ticket = fileStorage.createPresignedDownload(id);
+	public ResponseEntity<ApiResponse<PresignedDownloadTicket>> getDownloadUrl(@PathVariable Long id,
+			@org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean inline) {
+		PresignedDownloadTicket ticket = inline
+				? fileStorage.createPresignedPreview(id)
+				: fileStorage.createPresignedDownload(id);
 		return ResponseEntity.ok(ApiResponse.ok("Tạo liên kết tải tệp xuống thành công", ticket));
 	}
 

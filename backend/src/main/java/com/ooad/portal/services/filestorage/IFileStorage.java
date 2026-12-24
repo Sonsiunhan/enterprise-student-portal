@@ -22,6 +22,10 @@ public interface IFileStorage {
 
 	PresignedDownloadTicket createPresignedDownload(Long fileId);
 
+	default PresignedDownloadTicket createPresignedPreview(Long fileId) {
+		return createPresignedDownload(fileId);
+	}
+
 	void deleteFile(Long fileId, Long requesterUserId, boolean isAdmin);
 
 	boolean verifyIntegrity(byte[] content, String expectedSha256);

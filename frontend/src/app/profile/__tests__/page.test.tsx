@@ -2,6 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
 import Page from "../page";
 import { apiClient } from "@/lib/api-client";
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams("tab=password"),
+}));
+
 vi.mock("@/contexts/auth-context", () => ({
   useAuth: () => ({
     hasPermission: () => true,
@@ -9,19 +14,23 @@ vi.mock("@/contexts/auth-context", () => ({
     refreshUser: vi.fn(),
   }),
 }));
+
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
 function click(name: string) {
   fireEvent.click(screen.getByRole("button", { name }));
 }
+
 function change(label: string, value: string) {
   fireEvent.change(
     screen.getByLabelText((s) => s.replace("*", "").trim() === label),
     { target: { value } }
   );
 }
+
 it("keeps the form open on a password mismatch", async () => {
   vi.spyOn(apiClient, "get").mockResolvedValue({
     fullName: "An",
@@ -30,7 +39,7 @@ it("keeps the form open on a password mismatch", async () => {
   });
   const save = vi.spyOn(apiClient, "put").mockResolvedValue(undefined);
   render(<Page />);
-  await screen.findByDisplayValue("An");
+  await screen.findByLabelText(/Mật khẩu hiện tại/i);
   change("Mật khẩu hiện tại", "current123");
   change("Mật khẩu mới", "newpass123");
   change("Xác nhận mật khẩu mới", "wrongpass");

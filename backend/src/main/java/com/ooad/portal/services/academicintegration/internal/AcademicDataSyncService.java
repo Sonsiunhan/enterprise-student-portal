@@ -112,6 +112,14 @@ class AcademicDataSyncService {
 		Role studentRole = roleRepository.findByCode("STUDENT")
 				.orElseThrow(() -> new BusinessException(ErrorCode.INTERNAL_ERROR, "Thiếu vai trò STUDENT"));
 
+		String[] cachedDefaultHash = {null};
+		java.util.function.Supplier<String> defaultHash = () -> {
+			if (cachedDefaultHash[0] == null) {
+				cachedDefaultHash[0] = passwordEncoder.encode(DEFAULT_SYNCED_PASSWORD);
+			}
+			return cachedDefaultHash[0];
+		};
+
 		int lecturersCreated = 0;
 		int lecturersUpdated = 0;
 		Map<String, Lecturer> lecturerByCode = new HashMap<>();
@@ -129,9 +137,9 @@ class AcademicDataSyncService {
 				lecturersUpdated++;
 			} else {
 				User user = userRepository.findByEmailIgnoreCase(snap.email().trim())
-						.orElseGet(() -> userRepository.save(new User(snap.email().trim().toLowerCase(Locale.ROOT),
-								passwordEncoder.encode(DEFAULT_SYNCED_PASSWORD), snap.fullName().trim(), snap.phone(),
-								AccountStatus.ACTIVE, lecturerRole)));
+						.orElseGet(() -> userRepository
+								.save(new User(snap.email().trim().toLowerCase(Locale.ROOT), defaultHash.get(),
+										snap.fullName().trim(), snap.phone(), AccountStatus.ACTIVE, lecturerRole)));
 				lecturer = lecturerRepository.save(new Lecturer(user, code, snap.department(), snap.academicTitle()));
 				lecturersCreated++;
 			}
@@ -155,9 +163,9 @@ class AcademicDataSyncService {
 				studentsUpdated++;
 			} else {
 				User user = userRepository.findByEmailIgnoreCase(snap.email().trim())
-						.orElseGet(() -> userRepository.save(new User(snap.email().trim().toLowerCase(Locale.ROOT),
-								passwordEncoder.encode(DEFAULT_SYNCED_PASSWORD), snap.fullName().trim(), snap.phone(),
-								AccountStatus.ACTIVE, studentRole)));
+						.orElseGet(() -> userRepository
+								.save(new User(snap.email().trim().toLowerCase(Locale.ROOT), defaultHash.get(),
+										snap.fullName().trim(), snap.phone(), AccountStatus.ACTIVE, studentRole)));
 				student = studentRepository.save(new Student(user, code, snap.major(), snap.cohort()));
 				studentsCreated++;
 			}

@@ -119,6 +119,24 @@ public class MinioObjectStorageClient implements ObjectStorageClient {
 	}
 
 	@Override
+	public String generatePresignedInlineGetUrl(String objectKey, String originalFilename, String contentType,
+			int expirySeconds) {
+		try {
+			String disposition = ContentDisposition.inline().filename(originalFilename, StandardCharsets.UTF_8).build()
+					.toString();
+			Map<String, String> params = contentType != null && !contentType.isBlank()
+					? Map.of("response-content-disposition", disposition, "response-content-type", contentType)
+					: Map.of("response-content-disposition", disposition);
+			return minioClient.getPresignedObjectUrl(
+					GetPresignedObjectUrlArgs.builder().method(Method.GET).bucket(properties.bucket()).object(objectKey)
+							.expiry(expirySeconds, TimeUnit.SECONDS).extraQueryParams(params).build());
+		} catch (Exception ex) {
+			log.error("Failed to generate presigned inline preview URL for '{}'", objectKey, ex);
+			throw new BusinessException(ErrorCode.INTERNAL_ERROR, "Không thể tạo liên kết xem trước tệp");
+		}
+	}
+
+	@Override
 	public long statObjectSize(String objectKey) {
 		try {
 			StatObjectResponse stat = minioClient

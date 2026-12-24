@@ -4,6 +4,7 @@ import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/enterprise/requirements",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 
 describe("DashboardShell", () => {
@@ -35,7 +36,15 @@ describe("DashboardShell", () => {
     );
     expect(screen.getByText("Công ty Mẫu")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
+    fireEvent.click(screen.getByRole("button", { name: "Menu tài khoản" }));
+    expect(
+      screen.getByRole("menuitem", { name: "Hồ sơ cá nhân" })
+    ).toHaveAttribute("href", "/profile");
+    expect(
+      screen.getByRole("menuitem", { name: "Đổi mật khẩu" })
+    ).toHaveAttribute("href", "/profile?tab=password");
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Đăng xuất" }));
     expect(onLogout).toHaveBeenCalledTimes(1);
   });
 });

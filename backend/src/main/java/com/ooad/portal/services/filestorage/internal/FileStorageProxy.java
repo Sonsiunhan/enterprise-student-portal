@@ -196,6 +196,18 @@ public class FileStorageProxy implements IFileStorage {
 				PRESIGN_DOWNLOAD_EXPIRY_SECONDS);
 	}
 
+	@Override
+	@Transactional(readOnly = true)
+	public PresignedDownloadTicket createPresignedPreview(Long fileId) {
+		FileMetadata metadata = fileMetadataRepository.findById(fileId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy tệp yêu cầu"));
+		String previewUrl = objectStorageClient.generatePresignedInlineGetUrl(metadata.getObjectKey(),
+				metadata.getOriginalFilename(), metadata.getContentType(), PRESIGN_DOWNLOAD_EXPIRY_SECONDS);
+		return new PresignedDownloadTicket(previewUrl, metadata.getId(), metadata.getOriginalFilename(),
+				metadata.getContentType(), metadata.getSizeBytes(), metadata.getSha256Hash(),
+				PRESIGN_DOWNLOAD_EXPIRY_SECONDS);
+	}
+
 	/**
 	 * Deletes a file from both object storage and PostgreSQL after verifying owner
 	 * or administrator authorization.

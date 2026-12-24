@@ -1,4 +1,4 @@
-﻿import {
+import {
   render,
   screen,
   fireEvent,
@@ -66,11 +66,17 @@ const incoming = {
   assignmentTitle: "Thư viện",
   invitedStudentId: 10,
 };
+import { ToastProvider } from "@/contexts/toast-context";
+
+const renderWithToast = (ui: React.ReactElement) =>
+  render(<ToastProvider>{ui}</ToastProvider>);
+
 function setup(groups: Group[] = [], invitations: Invitation[] = []) {
   return vi
     .spyOn(apiClient, "get")
     .mockResolvedValueOnce(groups)
     .mockImplementation(async (path) => {
+      if (path === "/student/assignments") return [];
       if (path === "/groups/invitations/me") return invitations;
       if (path === "/groups/11/milestones")
         return [
@@ -92,21 +98,21 @@ const click = (name: string) =>
 const change = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 async function start() {
-  render(<Groups />);
+  renderWithToast(<Groups />);
   await screen.findByText("Không có lời mời đang chờ");
   click("+ Tạo nhóm mới");
   change(/ID bài tập/, "40");
   change(/Tên nhóm/, " Sóng ");
 }
 async function openInvite() {
-  render(<Groups />);
+  renderWithToast(<Groups />);
   await screen.findByText("Không có lời mời đang chờ");
   click("Mời thành viên");
   change(/ID tài khoản/, "21");
 }
 it("đang tải rồi hiển thị danh sách rỗng", async () => {
   setup();
-  render(<Groups />);
+  renderWithToast(<Groups />);
   expect(screen.getByLabelText("Đang tải")).toBeVisible();
   await screen.findByText("Không có lời mời đang chờ");
   expect(screen.getByText("Bạn chưa tham gia nhóm nào")).toBeVisible();
@@ -114,7 +120,7 @@ it("đang tải rồi hiển thị danh sách rỗng", async () => {
 it("không gọi API khi thiếu quyền", () => {
   hasPermission.mockReturnValue(false);
   const get = vi.spyOn(apiClient, "get");
-  render(<Groups />);
+  renderWithToast(<Groups />);
   expect(get).not.toHaveBeenCalled();
   expect(screen.getByText(/không có quyền/)).toBeVisible();
 });
@@ -122,7 +128,7 @@ it("báo phiên đăng nhập hết hạn khi gặp 401", async () => {
   vi.spyOn(apiClient, "get").mockRejectedValue(
     new ApiClientError(401, "UNAUTHORIZED", "Unauthorized")
   );
-  render(<Groups />);
+  renderWithToast(<Groups />);
   expect(await screen.findByText(/Phiên đăng nhập đã hết hạn/)).toBeVisible();
   expect(screen.queryByText("+ Tạo nhóm mới")).toBeNull();
 });
@@ -147,7 +153,7 @@ it("tải lại khi lỗi mạng", async () => {
   vi.spyOn(apiClient, "get")
     .mockRejectedValueOnce(new Error())
     .mockResolvedValue([]);
-  render(<Groups />);
+  renderWithToast(<Groups />);
   fireEvent.click(await screen.findByText("Thử lại"));
   await screen.findByText("Không có lời mời đang chờ");
 });
@@ -159,7 +165,7 @@ it("hiển thị bài có nhóm cùng hạn mốc và tạo nhóm ở bài khác
     assignmentId: 41,
     assignmentTitle: "Thư viện",
   });
-  render(<Assignments />);
+  renderWithToast(<Assignments />);
   await screen.findByText("Đặc tả");
   expect(screen.getByText(/Hạn nộp/)).toBeVisible();
   expect(screen.getByText("Kho hàng")).toBeVisible();
@@ -176,7 +182,7 @@ it("hiển thị bài có nhóm cùng hạn mốc và tạo nhóm ở bài khác
 });
 it("xem chi tiết nhóm và lời mời có hạn", async () => {
   const get = setup([{ ...group, pendingInvitations: [invite] }], [incoming]);
-  render(<Groups />);
+  renderWithToast(<Groups />);
   await screen.findByText("Gió");
   click("Xem nhóm");
   await screen.findByText("Bình · 23001234");
@@ -259,7 +265,7 @@ it.each([
   { status: "DISBANDED" as const },
 ])("ẩn chức năng mời khi %o", async (flags) => {
   setup([{ ...group, ...flags }]);
-  render(<Groups />);
+  renderWithToast(<Groups />);
   await screen.findByText("Không có lời mời đang chờ");
   expect(screen.queryByText("Mời thành viên")).toBeNull();
 });

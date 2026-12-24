@@ -1,4 +1,4 @@
-﻿import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { it, expect, vi, afterEach } from "vitest";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import Groups from "./page";
@@ -71,14 +71,21 @@ const invitation: Invitation = {
   status: "INVITATION_PENDING",
   expiresAt: "2099-03-01T00:00:00Z",
 };
+import { ToastProvider } from "@/contexts/toast-context";
+
 const click = (name: string) =>
   fireEvent.click(screen.getByRole("button", { name }));
 function setup(groups: Group[] = [], invitations: Invitation[] = []) {
   const get = vi
     .spyOn(apiClient, "get")
     .mockResolvedValueOnce(groups)
-    .mockResolvedValueOnce(invitations);
-  render(<Groups />);
+    .mockResolvedValueOnce(invitations)
+    .mockResolvedValueOnce([]);
+  render(
+    <ToastProvider>
+      <Groups />
+    </ToastProvider>
+  );
   return get;
 }
 async function open(group: Group) {
@@ -114,8 +121,10 @@ it("chấp nhận một lần, đồng bộ nhóm và lời mời cạnh tranh",
   expect(get.mock.calls.map((c) => c[0])).toEqual([
     "/groups/my",
     "/groups/invitations/me",
+    "/student/assignments",
     "/groups/my",
     "/groups/invitations/me",
+    "/student/assignments",
   ]);
 });
 it("vẫn từ chối được khi có nhóm đã khóa trong cùng bài tập", async () => {

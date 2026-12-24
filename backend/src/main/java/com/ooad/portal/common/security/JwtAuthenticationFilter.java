@@ -80,8 +80,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 			return;
 		}
 
-		user.touchActivity(now);
-		userRepository.save(user);
+		userRepository.touchLastActivity(user.getId(), now);
 
 		Role role = roleRepository.findWithPermissionsById(user.getRole().getId()).orElse(user.getRole());
 		List<GrantedAuthority> authorities = buildAuthorities(role);

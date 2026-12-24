@@ -111,7 +111,7 @@ class SubmissionEvaluationService {
 	private void notifyGroup(Submission submission, NotificationEventType type, String title, String message) {
 		for (var member : members.findWithStudentByGroupIdOrderByJoinedAtAsc(submission.getGroup().getId())) {
 			var user = member.getStudent().getUser();
-			notifications.send(new NotificationCommand(user.getId(), user.getEmail(), type, NotificationChannel.IN_APP,
+			notifications.send(new NotificationCommand(user.getId(), user.getEmail(), type, NotificationChannel.BOTH,
 					title + ": " + submission.getAssignmentMilestone().getTitle(), message, "SUBMISSION",
 					submission.getId()));
 		}

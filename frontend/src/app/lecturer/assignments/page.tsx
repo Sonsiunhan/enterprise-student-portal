@@ -1,6 +1,7 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/contexts/toast-context";
 import { apiClient } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -47,15 +48,26 @@ function Board({
   classes: Course[];
   canCreate: boolean;
 }) {
+  const toast = useToast();
+  const semesters = [...new Set(classes.map((c) => c.semester))].sort((a, b) =>
+    b.localeCompare(a)
+  );
+  const latestSemester = semesters[0] ?? "";
+  const [semester, setSemester] = useState(latestSemester);
   const [course, setCourse] = useState("");
   const [status, setStatus] = useState("");
   const [view, setView] = useState<"list" | "create" | number>("list");
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
+  const visibleClasses = semester
+    ? classes.filter((c) => c.semester === semester)
+    : classes;
+  const activeClasses = latestSemester
+    ? classes.filter((c) => c.semester === latestSemester)
+    : classes;
   function finish(msg = "") {
     setBusy(false);
-    setNotice(msg);
     if (msg) {
+      toast.success(msg);
       setStatus("");
       setCourse("");
     }
@@ -65,7 +77,11 @@ function Board({
     return (
       <div className="space-y-5">
         <PageHeader title="Giao bài tập mới" />
-        <Create classes={classes} initial={course} finish={finish} />
+        <Create
+          classes={activeClasses.length ? activeClasses : classes}
+          initial={course}
+          finish={finish}
+        />
       </div>
     );
   if (typeof view === "number")
@@ -83,26 +99,44 @@ function Board({
   const query = new URLSearchParams();
   if (course) query.set("courseClassId", course);
   if (status) query.set("status", status);
-  const create = canCreate && classes.length > 0 && (
+  const create = canCreate && activeClasses.length > 0 && (
     <Button onClick={() => setView("create")}>+ Giao bài tập mới</Button>
   );
   return (
     <div className="space-y-5">
       <PageHeader
         title="Bài tập lớp"
-        stats={[{ label: "Lớp học phần", value: String(classes.length) }]}
+        stats={[
+          { label: "Lớp học phần", value: String(visibleClasses.length) },
+          ...(latestSemester
+            ? [{ label: "Học kỳ hiện hành", value: latestSemester }]
+            : []),
+        ]}
         actions={create}
       />
-      {notice && (
-        <p role="status" className="rounded-xl bg-primary-soft p-3">
-          {notice}
-        </p>
-      )}
       {!classes.length ? (
         <EmptyState title="Bạn chưa phụ trách lớp học phần nào" />
       ) : (
         <>
-          <Card className="grid gap-4 p-4 sm:grid-cols-2">
+          <Card className="grid gap-4 p-4 sm:grid-cols-3">
+            <SelectField
+              label="Học kỳ"
+              id="semester-filter"
+              value={semester}
+              onChange={(e) => {
+                setSemester(e.target.value);
+                setCourse("");
+              }}
+            >
+              <option value="">Tất cả học kỳ</option>
+              {semesters.map((sem) => (
+                <option key={sem} value={sem}>
+                  {sem === latestSemester
+                    ? `${sem} (Hiện hành)`
+                    : `${sem} (Lưu trữ)`}
+                </option>
+              ))}
+            </SelectField>
             <SelectField
               label="Lớp học phần"
               id="class-filter"
@@ -110,7 +144,7 @@ function Board({
               onChange={(e) => setCourse(e.target.value)}
             >
               <option value="">Tất cả lớp</option>
-              {classes.map((c) => (
+              {visibleClasses.map((c) => (
                 <option key={c.id} value={c.id}>
                   {courseLabel(c)}
                 </option>
@@ -133,13 +167,25 @@ function Board({
           <Resource<Assignment[]>
             path={endpoint + (query.size ? "?" + query : "")}
           >
-            {(items) =>
-              items.length ? (
+            {(allItems) => {
+              const items = semester
+                ? allItems.filter((item) => item.semester === semester)
+                : allItems;
+              return items.length ? (
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((item) => (
                     <Card
                       key={item.id}
-                      className="flex min-w-0 flex-col gap-3 p-5 text-sm wrap-anywhere"
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setView(item.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setView(item.id);
+                        }
+                      }}
+                      className="interactive-card flex min-w-0 flex-col gap-3 p-5 text-sm wrap-anywhere"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="rounded-full bg-primary-soft px-3 py-1 font-semibold text-primary-soft-foreground">
@@ -153,21 +199,18 @@ function Board({
                         </h2>
                         <p className="text-muted">
                           {item.courseName} · {item.semester}
+                          {latestSemester && item.semester !== latestSemester
+                            ? " (Lưu trữ)"
+                            : ""}
                         </p>
                       </div>
                       <p>
                         {item.enterpriseName} · {item.requirementTitle}
                       </p>
-                      <p className="mt-auto border-t border-border pt-3">
+                      <p className="mt-auto border-t border-border pt-3 text-muted">
                         {item.milestones.length} mốc · Nhóm {item.minGroupSize}–
                         {item.maxGroupSize} thành viên
                       </p>
-                      <Button
-                        variant="secondary"
-                        onClick={() => setView(item.id)}
-                      >
-                        Xem chi tiết
-                      </Button>
                     </Card>
                   ))}
                 </div>
@@ -187,8 +230,8 @@ function Board({
                     ) : undefined
                   }
                 />
-              )
-            }
+              );
+            }}
           </Resource>
         </>
       )}

@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Persistence repository for {@link User} accounts.
@@ -30,6 +31,11 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
 	@EntityGraph(attributePaths = "role")
 	Optional<User> findWithRoleById(Long id);
+
+	@Modifying
+	@Transactional
+	@Query("UPDATE User u SET u.lastActivityAt = :now WHERE u.id = :userId")
+	int touchLastActivity(@Param("userId") Long userId, @Param("now") Instant now);
 
 	@Modifying(clearAutomatically = true, flushAutomatically = true)
 	@Query("""

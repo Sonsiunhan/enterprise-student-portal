@@ -1,4 +1,4 @@
-﻿import { render, screen, fireEvent, within } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { apiClient, ApiClientError } from "@/lib/api-client";
 import RequirementsPage from "./page";
@@ -89,6 +89,15 @@ it("gửi bộ lọc, chuyển trang và xóa bộ lọc", async () => {
   expect(get).toHaveBeenLastCalledWith("/requirements?page=0&size=9");
 });
 
+import { ToastProvider } from "@/contexts/toast-context";
+
+const renderPage = () =>
+  render(
+    <ToastProvider>
+      <RequirementsPage />
+    </ToastProvider>
+  );
+
 it("xem mốc, kiểm tra ghi chú và tiếp nhận", async () => {
   const get = vi
     .spyOn(apiClient, "get")
@@ -96,8 +105,8 @@ it("xem mốc, kiểm tra ghi chú và tiếp nhận", async () => {
     .mockResolvedValueOnce(detail)
     .mockResolvedValueOnce([reception]);
   const post = vi.spyOn(apiClient, "post").mockResolvedValue(reception);
-  render(<RequirementsPage />);
-  fireEvent.click(await screen.findByText("Xem chi tiết"));
+  renderPage();
+  fireEvent.click(await screen.findByText("Kho hàng"));
   await screen.findByText("Sơ đồ lớp");
   expect(get).toHaveBeenLastCalledWith("/requirements/12");
   change(/Ghi chú/, "a".repeat(2001));
@@ -128,8 +137,8 @@ it.each([{ registrationOpen: false }, { receivedByCurrentLecturer: true }])(
     vi.spyOn(apiClient, "get")
       .mockResolvedValueOnce(page)
       .mockResolvedValueOnce({ ...detail, ...flags });
-    render(<RequirementsPage />);
-    fireEvent.click(await screen.findByText("Xem chi tiết"));
+    renderPage();
+    fireEvent.click(await screen.findByText("Kho hàng"));
     await screen.findByText("Sơ đồ lớp");
     expect(screen.queryByText("Tiếp nhận yêu cầu")).toBeNull();
   }
@@ -149,7 +158,7 @@ it.each([true, false])(
         new ApiClientError(409, "CONFLICT", "Không thể hủy")
       );
     else remove.mockResolvedValue(undefined);
-    render(<RequirementsPage />);
+    renderPage();
     await screen.findByText("Kho hàng");
     click("Đã tiếp nhận");
     fireEvent.click(await screen.findByText("Hủy tiếp nhận"));
@@ -169,7 +178,7 @@ it.each([true, false])(
 it("không gọi API khi thiếu cả hai quyền", () => {
   hasPermission.mockReturnValue(false);
   const get = vi.spyOn(apiClient, "get");
-  render(<RequirementsPage />);
+  renderPage();
   expect(screen.getByText(/không có quyền/)).toBeVisible();
   expect(get).not.toHaveBeenCalled();
 });
@@ -178,9 +187,9 @@ it("chỉ có quyền tìm kiếm thì xem được mốc nhưng không thể ti
   vi.spyOn(apiClient, "get")
     .mockResolvedValueOnce(page)
     .mockResolvedValueOnce(detail);
-  render(<RequirementsPage />);
+  renderPage();
   expect(screen.queryByText("Đã tiếp nhận")).toBeNull();
-  fireEvent.click(await screen.findByText("Xem chi tiết"));
+  fireEvent.click(await screen.findByText("Kho hàng"));
   await screen.findByText("Sơ đồ lớp");
   expect(screen.queryByLabelText(/Ghi chú/)).toBeNull();
   expect(screen.queryByText("Tiếp nhận yêu cầu")).toBeNull();
@@ -188,7 +197,7 @@ it("chỉ có quyền tìm kiếm thì xem được mốc nhưng không thể ti
 it("chỉ có quyền tiếp nhận thì chỉ tải danh sách đã nhận", async () => {
   hasPermission.mockImplementation((code) => code === "REQUIREMENT_RECEIVE");
   const get = vi.spyOn(apiClient, "get").mockResolvedValue([reception]);
-  render(<RequirementsPage />);
+  renderPage();
   await screen.findByText("Hủy tiếp nhận");
   expect(get).toHaveBeenCalledTimes(1);
   expect(get).toHaveBeenCalledWith("/requirements/received");
@@ -201,13 +210,17 @@ it("đóng hộp thoại khi mất quyền tiếp nhận", async () => {
     .mockResolvedValueOnce(detail)
     .mockResolvedValue(page);
   const post = vi.spyOn(apiClient, "post");
-  const { rerender } = render(<RequirementsPage />);
-  fireEvent.click(await screen.findByText("Xem chi tiết"));
+  const { rerender } = renderPage();
+  fireEvent.click(await screen.findByText("Kho hàng"));
   fireEvent.click(await screen.findByText("Tiếp nhận yêu cầu"));
   expect(screen.getByRole("dialog")).toBeVisible();
   hasPermission.mockImplementation((code) => code === "REQUIREMENT_SEARCH");
-  rerender(<RequirementsPage />);
-  await screen.findByText("Xem chi tiết");
+  rerender(
+    <ToastProvider>
+      <RequirementsPage />
+    </ToastProvider>
+  );
+  await screen.findByText("Kho hàng");
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(post).not.toHaveBeenCalled();
 });
@@ -215,7 +228,7 @@ it("thử lại khi không tải được danh sách", async () => {
   vi.spyOn(apiClient, "get")
     .mockRejectedValueOnce(new Error())
     .mockResolvedValueOnce(page);
-  render(<RequirementsPage />);
+  renderPage();
   fireEvent.click(await screen.findByText("Thử lại"));
   await screen.findByText("Kho hàng");
 });

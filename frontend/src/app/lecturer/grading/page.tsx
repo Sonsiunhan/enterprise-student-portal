@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
@@ -34,21 +34,11 @@ export default function GradingPage() {
       <Load<Course[]> path="/lecturer/classes">
         {(classes) =>
           classes.length ? (
-            <Card className="p-4">
-              <SelectField
-                id="course"
-                label="Lớp học phần"
-                value={course}
-                onChange={(e) => setCourse(e.target.value)}
-              >
-                <option value="">Chọn lớp học phần</option>
-                {classes.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.classCode} · {c.courseName} · {c.semester}
-                  </option>
-                ))}
-              </SelectField>
-            </Card>
+            <ClassFilter
+              classes={classes}
+              course={course}
+              onSelectCourse={setCourse}
+            />
           ) : (
             <EmptyState title="Chưa có lớp học phần" />
           )
@@ -68,6 +58,59 @@ export default function GradingPage() {
         </Load>
       )}
     </div>
+  );
+}
+
+function ClassFilter({
+  classes,
+  course,
+  onSelectCourse,
+}: {
+  classes: Course[];
+  course: string;
+  onSelectCourse: (value: string) => void;
+}) {
+  const semesters = [...new Set(classes.map((c) => c.semester))].sort((a, b) =>
+    b.localeCompare(a)
+  );
+  const latestSemester = semesters[0] ?? "";
+  const [semester, setSemester] = useState(latestSemester);
+  const visibleClasses = semester
+    ? classes.filter((c) => c.semester === semester)
+    : classes;
+
+  return (
+    <Card className="grid gap-4 p-4 sm:grid-cols-2">
+      <SelectField
+        id="grading-semester"
+        label="Học kỳ"
+        value={semester}
+        onChange={(e) => {
+          setSemester(e.target.value);
+          onSelectCourse("");
+        }}
+      >
+        <option value="">Tất cả học kỳ</option>
+        {semesters.map((sem) => (
+          <option key={sem} value={sem}>
+            {sem === latestSemester ? `${sem} (Hiện hành)` : `${sem} (Lưu trữ)`}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField
+        id="course"
+        label="Lớp học phần"
+        value={course}
+        onChange={(e) => onSelectCourse(e.target.value)}
+      >
+        <option value="">Chọn lớp học phần</option>
+        {visibleClasses.map((c) => (
+          <option key={c.id} value={c.id}>
+            {c.classCode} · {c.courseName} · {c.semester}
+          </option>
+        ))}
+      </SelectField>
+    </Card>
   );
 }
 function Assignments({

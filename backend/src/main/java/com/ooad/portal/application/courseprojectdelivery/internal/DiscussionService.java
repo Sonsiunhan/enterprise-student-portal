@@ -102,6 +102,7 @@ class DiscussionService {
 		DiscussionChannel channel = switch (type) {
 			case ENTERPRISE_LECTURER -> openEnterpriseLecturerChannel(requesterUserId, requesterRoleCode, targetId);
 			case LECTURER_CLASS -> openLecturerClassChannel(requesterUserId, requesterRoleCode, targetId);
+			case CLASS_TRILATERAL -> openClassTrilateralChannel(requesterUserId, requesterRoleCode, targetId);
 			case GROUP_INTERNAL ->
 				openGroupChannel(requesterUserId, requesterRoleCode, targetId, ChannelType.GROUP_INTERNAL);
 			case PROJECT_TRILATERAL ->
@@ -219,6 +220,16 @@ class DiscussionService {
 						"Thảo luận lớp " + assignment.getCourseClass().getClassCode() + ": " + assignment.getTitle())));
 	}
 
+	private DiscussionChannel openClassTrilateralChannel(Long userId, String roleCode, Long assignmentId) {
+		Assignment assignment = assignmentRepository.findWithDetailsById(assignmentId)
+				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy bài tập lớp học phần"));
+		ensureClassTrilateralAccess(assignment, userId, roleCode);
+		return channelRepository.findByChannelTypeAndAssignmentId(ChannelType.CLASS_TRILATERAL, assignmentId)
+				.orElseGet(() -> channelRepository.save(
+						new DiscussionChannel(ChannelType.CLASS_TRILATERAL, null, assignment, null, "Hỏi đáp 3 bên lớp "
+								+ assignment.getCourseClass().getClassCode() + ": " + assignment.getTitle())));
+	}
+
 	private DiscussionChannel openGroupChannel(Long userId, String roleCode, Long groupId, ChannelType type) {
 		StudentGroup group = studentGroupRepository.findWithWorkspaceDetailsById(groupId)
 				.orElseThrow(() -> new BusinessException(ErrorCode.NOT_FOUND, "Không tìm thấy nhóm sinh viên"));
@@ -241,6 +252,7 @@ class DiscussionService {
 		switch (channel.getChannelType()) {
 			case ENTERPRISE_LECTURER -> ensureEnterpriseLecturerAccess(channel.getRequirement(), userId, roleCode);
 			case LECTURER_CLASS -> ensureLecturerClassAccess(channel.getAssignment(), userId, roleCode);
+			case CLASS_TRILATERAL -> ensureClassTrilateralAccess(channel.getAssignment(), userId, roleCode);
 			case GROUP_INTERNAL -> ensureGroupInternalAccess(channel.getGroup(), userId, roleCode);
 			case PROJECT_TRILATERAL -> ensureTrilateralAccess(channel.getGroup(), userId, roleCode);
 		}
@@ -269,6 +281,20 @@ class DiscussionService {
 		if (!isClassLecturer && !isEnrolledStudent) {
 			throw new BusinessException(ErrorCode.FORBIDDEN,
 					"Chỉ giảng viên phụ trách và sinh viên thuộc lớp học phần mới được truy cập kênh này");
+		}
+	}
+
+	private void ensureClassTrilateralAccess(Assignment assignment, Long userId, String roleCode) {
+		if ("ADMIN".equals(roleCode)) {
+			return;
+		}
+		boolean isClassLecturer = assignment.getCourseClass().getLecturer().getUserId().equals(userId);
+		boolean isEnrolledStudent = assignment.getCourseClass().getStudents().stream()
+				.anyMatch(s -> s.getUserId().equals(userId));
+		boolean isEnterprise = assignment.getReception().getRequirement().getEnterprise().getUserId().equals(userId);
+		if (!isClassLecturer && !isEnrolledStudent && !isEnterprise) {
+			throw new BusinessException(ErrorCode.FORBIDDEN,
+					"Chỉ doanh nghiệp, giảng viên phụ trách và sinh viên thuộc lớp học phần mới được truy cập kênh này");
 		}
 	}
 
@@ -303,7 +329,8 @@ class DiscussionService {
 		boolean allowed = switch (channel.getChannelType()) {
 			case ENTERPRISE_LECTURER ->
 				receptionRepository.existsByRequirementIdAndLecturerUserId(channel.getRequirement().getId(), userId);
-			case LECTURER_CLASS -> channel.getAssignment().getCourseClass().getLecturer().getUserId().equals(userId);
+			case LECTURER_CLASS, CLASS_TRILATERAL ->
+				channel.getAssignment().getCourseClass().getLecturer().getUserId().equals(userId);
 			case GROUP_INTERNAL, PROJECT_TRILATERAL ->
 				channel.getGroup().getAssignment().getCourseClass().getLecturer().getUserId().equals(userId);
 		};
