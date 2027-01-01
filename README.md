@@ -1,100 +1,107 @@
-# Enterprise - Student Portal
+# Enterprise-Student Portal
 
-Hệ thống quản lý yêu cầu giữa **Doanh nghiệp – Sinh viên** (Monorepo gồm Frontend, Backend và hạ tầng phát triển local).
+A web platform connecting **Enterprises**, **Lecturers**, and **Students** so students can work on real-world industry problems as capstone projects instead of traditional academic assignments.
 
-## 1. Cấu trúc thư mục
+This monorepo contains the Spring Boot backend, Next.js frontend, local Docker infrastructure, CI workflows, and project documentation.
+
+---
+
+## Overview & Key Features
+
+- **Role-Based Access Control (JWT + RBAC):** Dedicated workflows and permissions for 4 roles — **Admin**, **Enterprise**, **Lecturer**, and **Student**.
+- **Enterprise Requirement & Project Management:** Enterprises publish real-world project requirements; lecturers and students manage class assignment, team formation, and project tracking.
+- **Versioned Submissions & Review:** Students upload versioned deliverables using **MinIO Presigned URLs**; enterprises and lecturers review and accept submissions.
+- **Real-Time Communication & Notifications:** Role-scoped discussion channels and live notifications powered by **WebSocket (STOMP)**.
+- **Modular Monolith Architecture:** Backend organized into modular subsystems and interfaces following OOP/OOAD principles, covering 19 core Use Cases.
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Java 21, Spring Boot, Maven, PostgreSQL 16, Flyway, JWT, WebSocket (STOMP), Spotless, JUnit |
+| **Frontend** | Next.js, TypeScript, Tailwind CSS, Vitest, Prettier |
+| **Storage & Messaging** | MinIO (Object Storage / Presigned URLs), Apache Kafka |
+| **Infrastructure & CI** | Docker, Docker Compose, GitHub Actions (`convention-check`, `frontend-ci`, `backend-ci`, `docker-ci`) |
+
+---
+
+## Repository Structure
 
 ```text
 .
 ├── .github/
-│   ├── workflows/ci.yml           # CI tự động (branch check, FE, BE, Docker)
-│   ├── CODEOWNERS                 # Quy định Lead duyệt trước khi merge vào main
-│   └── PULL_REQUEST_TEMPLATE.md   # Mẫu mô tả Pull Request
-├── frontend/                      # Next.js + TypeScript + Tailwind CSS + Vitest + Prettier
-├── backend/                       # Java 21 + Spring Boot (Maven + Spotless + JUnit)
+│   ├── workflows/ci.yml           # Automated CI (branch convention, FE, BE, Docker builds)
+│   ├── CODEOWNERS                 # Review rules before merging to main
+│   └── PULL_REQUEST_TEMPLATE.md   # Pull request description template
+├── backend/                       # Java 21 + Spring Boot (Maven, Spotless, JUnit, Flyway)
+├── frontend/                      # Next.js + TypeScript + Tailwind CSS + Vitest
 ├── docs/
-│   ├── work-assignment/           # Bảng phân công 46 task & phụ thuộc cho 5 thành viên
-│   ├── ui-ux/                     # Quy chuẩn UI/UX, Bảng màu 60-30-10 & Sitemap 4 vai trò
-│   ├── git/                       # Sổ tay quy tắc & quy trình làm việc với Git/GitHub
-│   └── README.md                  # Chỉ mục tài liệu dự án
-├── docker-compose.yml             # Hạ tầng local: PostgreSQL, MinIO, Apache Kafka
-├── .gitmessage                    # Mẫu commit chuẩn cho Git CLI
-└── .env.example                   # Biến môi trường mẫu
+│   ├── git/                       # Git workflow, branching, and commit conventions
+│   ├── ui-ux/                     # Design tokens, status dictionary, and role sitemaps
+│   ├── work-assignment/           # Task breakdown and Use Case coverage matrix
+│   └── README.md                  # Documentation index
+├── docker-compose.yml             # Local infrastructure: PostgreSQL, MinIO, Apache Kafka
+├── .gitmessage                    # Standard Git commit message template
+└── .env.example                   # Sample environment variables
 ```
 
-## 2. Khởi chạy môi trường phát triển (Local)
+---
 
-### Yêu cầu cài đặt
-- **Docker Desktop** (PostgreSQL, MinIO, Apache Kafka)
+## Getting Started (Local Development)
+
+### Prerequisites
+- **Docker** & **Docker Compose** (PostgreSQL 16, MinIO, Apache Kafka)
+- **JDK 21+** and **Maven 3.9+** (Backend)
 - **Node.js >= 22** (Frontend)
-- **JDK 21+** và **Maven 3.9+** (Backend)
 
-### Bước 1: Bật hạ tầng (PostgreSQL, MinIO, Kafka)
+### 1. Start Local Infrastructure
 ```bash
 cp .env.example .env
 docker compose up -d
 ```
-- PostgreSQL: `localhost:5432`
-- MinIO API / Console: `localhost:9000` / `http://localhost:9001`
-- Apache Kafka: `localhost:9092`
+- **PostgreSQL:** `localhost:5432`
+- **MinIO API / Console:** `localhost:9000` / `http://localhost:9001`
+- **Apache Kafka:** `localhost:9092`
 
-### Bước 2: Chạy Backend (Spring Boot)
+### 2. Run the Backend (Spring Boot)
 ```bash
 cd backend
 mvn spring-boot:run
 ```
-Kiểm tra hoạt động tại: `http://localhost:8080/api/v1/health`
+Verify the backend health endpoint at: `http://localhost:8080/api/v1/health`
 
-### Bước 3: Chạy Frontend (Next.js)
+### 3. Run the Frontend (Next.js)
 ```bash
 cd frontend
 cp .env.example .env.local
 npm install
 npm run dev
 ```
-Mở trình duyệt tại: `http://localhost:3000`
-
-### Kiểm tra nhanh trước khi tạo Pull Request
-- **Frontend:** `cd frontend && npm run format && npm run lint && npm run typecheck && npm run test && npm run build`
-- **Backend:** `cd backend && mvn -B spotless:apply verify`
+Open the application at: `http://localhost:3000`
 
 ---
 
-## 3. Quy tắc & Quy trình làm việc với Git / GitHub
+## Verification & Quality Checks
 
-> **4 nguyên tắc bắt buộc:**
-> - **KHÔNG** push trực tiếp hoặc `force push` lên `main`.
-> - **KHÔNG** tự ý kéo/merge nhánh chưa vào `main` của người khác sang nhánh mình.
-> - **KHÔNG** commit file `.env`, mật khẩu, API key hoặc thư mục build.
-> - Mọi nhánh và commit phải tuân theo quy chuẩn của dự án và vượt qua đủ 4 kiểm tra CI.
+Run these checks locally before opening a Pull Request:
 
-Toàn bộ hướng dẫn chi tiết đã được tách gọn trong thư mục **[`docs/git/`](./docs/git/README.md)**:
-
-* **[Tổng quan & Sơ đồ vòng đời task](./docs/git/README.md)**
-* **[Các quy tắc đã khóa cứng trên GitHub & 4 job CI](./docs/git/github-rules.md)**
-* **[Quy tắc đặt tên nhánh 3 cấp & Commit tiếng Anh (`Details:`)](./docs/git/naming-and-commits.md)**
-* **[Quy trình làm việc: task mới, task cũ, chờ code người khác, xử lý lỗi & Conflict](./docs/git/workflow.md)**
-* **[Khi nào giữ nhánh riêng vs mở PR & Hướng dẫn tạo Pull Request](./docs/git/pull-request-guide.md)**
+- **Backend (Format, Build & Tests):**
+  ```bash
+  cd backend && mvn -B spotless:apply verify
+  ```
+- **Frontend (Format, Lint, Typecheck, Unit Tests & Build):**
+  ```bash
+  cd frontend && npm run format && npm run lint && npm run typecheck && npm run test && npm run build
+  ```
 
 ---
 
-## 4. Phân công công việc & Phụ thuộc Task
+## Project Documentation
 
-Kế hoạch chia nhỏ **46 task code** (phủ đủ 19/19 Use Cases) và sơ đồ phụ thuộc chi tiết giữa các thành viên nằm tại **[`docs/work-assignment/`](./docs/work-assignment/README.md)**:
+Detailed team guidelines and technical references are maintained in [`docs/`](./docs/README.md):
 
-* **[Tổng quan 4 đợt triển khai, Ma trận 19 Use Cases & Bảng phụ thuộc 46 Task](./docs/work-assignment/README.md)**
-* **[Son — Hạ tầng, Core Backend & Khung mẫu Frontend (`SON-01` → `SON-18`)](./docs/work-assignment/son.md)**
-* **[Hieu — Backend CRUD & Tra cứu nghiệp vụ (`HIEU-01` → `HIEU-07`)](./docs/work-assignment/hieu.md)**
-* **[Nam — Frontend Đăng nhập, Hồ sơ & Quản trị viên (`NAM-01` → `NAM-07`)](./docs/work-assignment/nam.md)**
-* **[Manh — Frontend Doanh nghiệp & Thảo luận (`MANH-01` → `MANH-07`)](./docs/work-assignment/manh.md)**
-* **[Tung — Frontend Giảng viên & Sinh viên (`TUNG-01` → `TUNG-07`)](./docs/work-assignment/tung.md)**
-
----
-
-## 5. Quy chuẩn UI/UX & Trang mẫu trực quan
-
-Toàn bộ quy định giao diện (Light Mode 100%, Bảng màu `60–30–10`, Từ điển trạng thái Tiếng Việt, Sitemap 4 vai trò, phân loại Page vs Modal) nằm tại **[`docs/ui-ux/`](./docs/ui-ux/README.md)**:
-
-* **[Hệ thống Design Tokens `60–30–10`, Từ điển `StatusBadge` & 4 Trạng thái UX](./docs/ui-ux/README.md)**
-* **[Sơ đồ Menu 4 vai trò, Page vs Modal cho 19 Use Cases & Wireframe mẫu](./docs/ui-ux/sitemap-and-layouts.md)**
-* **Xem trang mẫu sống trên trình duyệt:** Chạy `cd frontend && npm run dev` và truy cập **`http://localhost:3000/ui-preview`**
+- **Git & GitHub Workflow:** [`docs/git/README.md`](./docs/git/README.md) — branching rules, commit conventions, and PR checklist
+- **Task & Use Case Matrix:** [`docs/work-assignment/README.md`](./docs/work-assignment/README.md) — 19 Use Cases and 46-task roadmap
+- **UI/UX Guidelines:** [`docs/ui-ux/README.md`](./docs/ui-ux/README.md) — design tokens, role sitemaps, and live preview at `/ui-preview`
